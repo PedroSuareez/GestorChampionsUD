@@ -1,0 +1,64 @@
+package service;
+
+import model.Jugador;
+import repository.JugadorRepository;
+import java.util.List;
+
+public class JugadorService {
+
+    private final JugadorRepository repo = new JugadorRepository();
+
+    // ── Listar por equipo ─────────────────────────────────────
+    public List<Jugador> listarPorEquipo(int idEquipo) {
+        return repo.listarPorEquipo(idEquipo);
+    }
+
+    // ── Listar jugadores de los dos equipos de un partido ─────
+    // Regla 5
+    public List<Jugador> listarPorPartido(int idEquipoLocal, int idEquipoVisitante) {
+        return repo.listarPorPartido(idEquipoLocal, idEquipoVisitante);
+    }
+
+    // ── Crear jugador (Reglas 6, 15) ──────────────────────────
+    public String crear(String nombre, String apellido,
+                        int numeroCamiseta, String posicion, int idEquipo) {
+
+        if (nombre == null || nombre.trim().isEmpty())
+            return "El nombre es obligatorio.";
+        if (apellido == null || apellido.trim().isEmpty())
+            return "El apellido es obligatorio.";
+        if (numeroCamiseta < 1 || numeroCamiseta > 99)
+            return "El número de camiseta debe estar entre 1 y 99.";
+        if (posicion == null || posicion.trim().isEmpty())
+            return "La posición es obligatoria.";
+        if (idEquipo <= 0)
+            return "Debe seleccionar un equipo válido.";
+
+        Jugador j = new Jugador(0, nombre.trim(), apellido.trim(),
+                                numeroCamiseta, posicion, idEquipo, true);
+        boolean ok = repo.insertar(j);
+        // Si falla por UNIQUE es porque ya existe ese número en el equipo
+        return ok ? null : "Ya existe un jugador con ese número de camiseta en el equipo.";
+    }
+
+    // ── Desactivar jugador (Regla 13) ─────────────────────────
+ // ✅ Correcto
+    public String desactivar(int id) {
+        Jugador j = repo.buscarPorId(id);
+        if (j == null)
+            return "Jugador no encontrado.";
+        if (!j.isActivo())
+            return "El jugador ya está inactivo.";
+        boolean ok = repo.desactivar(id);
+        return ok ? null : "Error al desactivar el jugador.";
+    }
+
+    // ── Verificar que un jugador pertenece a uno de los equipos
+    // del partido (Regla 5) ────────────────────────────────────
+    public boolean perteneceAlPartido(int idJugador,
+                                       int idEquipoLocal,
+                                       int idEquipoVisitante) {
+        List<Jugador> jugadores = repo.listarPorPartido(idEquipoLocal, idEquipoVisitante);
+        return jugadores.stream().anyMatch(j -> j.getId() == idJugador);
+    }
+}

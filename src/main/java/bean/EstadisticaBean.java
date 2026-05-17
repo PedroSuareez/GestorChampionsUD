@@ -1,0 +1,129 @@
+package bean;
+
+//Por esto:
+import jakarta.enterprise.context.SessionScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import model.Gol;
+import model.Tarjeta;
+import service.GolService;
+import service.PartidoService;
+import service.TarjetaService;
+import model.Jugador;
+import service.JugadorService;
+import java.io.Serializable;
+import java.util.List;
+
+@Named
+@SessionScoped
+public class EstadisticaBean implements Serializable {
+
+	private final GolService golService = new GolService();
+	private final TarjetaService tarjetaService = new TarjetaService();
+	private final PartidoService partidoService = new PartidoService();
+	private final JugadorService jugadorService = new JugadorService();
+
+	@Inject
+	private TorneoBean torneoBean;
+
+	// Partido seleccionado para registrar goles/tarjetas
+	private int idPartido;
+	private int idJugador;
+	private int minuto;
+	private String tipoTarjeta;
+	private String mensaje;
+
+	// ── Tabla de posiciones habilitada solo si todos tienen resultado
+	// Regla 10 ────────────────────────────────────────────────
+	public boolean isPosicionesDisponibles() {
+		if (torneoBean.getTorneoActivo() == null)
+			return false;
+		return partidoService.todosLosPartidosTienenResultado(torneoBean.getTorneoActivo().getId());
+	}
+
+	// ── Registrar gol (Reglas 5, 15) ──────────────────────────
+	public void registrarGol() {
+		mensaje = golService.registrar(idPartido, idJugador, minuto);
+		if (mensaje == null) {
+			mensaje = "Gol registrado exitosamente.";
+			idJugador = 0;
+			minuto = 0;
+		}
+	}
+
+	// ── Registrar tarjeta (Reglas 5, 15) ──────────────────────
+	public void registrarTarjeta() {
+		mensaje = tarjetaService.registrar(idPartido, idJugador, tipoTarjeta, minuto);
+		if (mensaje == null) {
+			mensaje = "Tarjeta registrada exitosamente.";
+			idJugador = 0;
+			minuto = 0;
+			tipoTarjeta = null;
+		}
+	}
+
+	// ── Disciplina por torneo ─────────────────────────────────
+	public List<Tarjeta> getDisciplina() {
+		if (torneoBean.getTorneoActivo() == null)
+			return List.of();
+		return tarjetaService.disciplinaPorTorneo(torneoBean.getTorneoActivo().getId());
+	}
+	
+	// Agrega estos métodos:
+	public List<Jugador> getJugadoresDelPartido() {
+	    if (idPartido <= 0) return List.of();
+	    var partido = partidoService.buscarPorId(idPartido);
+	    if (partido == null) return List.of();
+	    return jugadorService.listarPorPartido(
+	        partido.getIdEquipoLocal(),
+	        partido.getIdEquipoVisitante()
+	    );
+	}
+	
+	public List<Gol> getGolesDelPartido() {
+	    if (idPartido <= 0) return List.of();
+	    return golService.listarPorPartido(idPartido);
+	}
+	
+	public List<Tarjeta> getTarjetasDelPartido() {
+	    if (idPartido <= 0) return List.of();
+	    return tarjetaService.listarPorPartido(idPartido);
+	}
+
+	// ── Getters y Setters ─────────────────────────────────────
+	public int getIdPartido() {
+		return idPartido;
+	}
+
+	public int getIdJugador() {
+		return idJugador;
+	}
+
+	public int getMinuto() {
+		return minuto;
+	}
+
+	public String getTipoTarjeta() {
+		return tipoTarjeta;
+	}
+
+	public String getMensaje() {
+		return mensaje;
+	}
+
+	public void setIdPartido(int p) {
+		this.idPartido = p;
+	}
+
+	public void setIdJugador(int j) {
+		this.idJugador = j;
+	}
+
+	public void setMinuto(int m) {
+		this.minuto = m;
+	}
+
+	public void setTipoTarjeta(String t) {
+		this.tipoTarjeta = t;
+	}
+}

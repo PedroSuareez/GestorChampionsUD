@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <title>GoalTrack Champions — <ui:insert name="titulo">Inicio</ui:insert></title>
+    <h:outputStylesheet library="css" name="estilo.css"/>
+</h:head>
+
+<h:body>
+
+    <!-- ── HEADER ─────────────────────────────────────────── -->
+    <div class="gt-header">
+        <div class="gt-header-inner">
+            <span class="gt-logo">⚽ GoalTrack Champions</span>
+            <span class="gt-torneo-activo">
+                <h:outputText value="Torneo: #{torneoBean.torneoActivo.nombre}"
+                              rendered="#{torneoBean.torneoActivo != null}"/>
+                <h:outputText value="Sin torneo seleccionado"
+                              rendered="#{torneoBean.torneoActivo == null}"/>
+            </span>
+        </div>
+    </div>
+
+    <!-- ── MENÚ ───────────────────────────────────────────── -->
+    <p:menubar styleClass="gt-menu">
+        <p:menuitem value="Torneos"      url="/torneos.xhtml"      icon="pi pi-trophy"/>
+        <p:menuitem value="Grupos"       url="/grupos.xhtml"       icon="pi pi-sitemap"/>
+        <p:menuitem value="Equipos"      url="/equipos.xhtml"      icon="pi pi-users"/>
+        <p:menuitem value="Jugadores"    url="/jugadores.xhtml"    icon="pi pi-user"/>
+        <p:menuitem value="Partidos"     url="/partidos.xhtml"     icon="pi pi-calendar"/>
+        <p:menuitem value="Estadísticas" url="/estadisticas.xhtml" icon="pi pi-chart-bar"/>
+    </p:menubar>
+
+    <!-- ── CONTENIDO ─────────────────────────────────────── -->
+    <div class="gt-contenido">
+        <ui:insert name="contenido"/>
+    </div>
+
+    <!-- ── FOOTER ─────────────────────────────────────────── -->
+    <div class="gt-footer">
+        Universidad Distrital Francisco José de Caldas —
+        Pedro Suarez / Erick Farfan · 2026
+    </div>
+
+</h:body>
+</html>

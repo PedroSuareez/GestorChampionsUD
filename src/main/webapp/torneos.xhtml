@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core">
+
+<ui:composition template="/WEB-INF/templates/plantilla.xhtml">
+
+    <ui:define name="titulo">Torneos</ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="gt-titulo">⚽ Torneos</h1>
+
+        <!-- ── Formulario nuevo torneo ───────────────────── -->
+        <div class="gt-panel">
+            <h:form>
+                <p:panelGrid columns="2" styleClass="ui-panelgrid-blank">
+
+                    <p:outputLabel value="Nombre:" for="nombre"/>
+                    <p:inputText id="nombre" value="#{torneoBean.nombre}"
+                                 required="true" placeholder="Ej: Champions 2026"/>
+
+                    <p:outputLabel value="Año:" for="anio"/>
+                    <p:inputNumber id="anio" value="#{torneoBean.anio}"
+                                   required="true" placeholder="2026"
+                                   minValue="2000" maxValue="2100"/>
+
+                </p:panelGrid>
+
+                <p:commandButton value="Crear Torneo"
+                                 action="#{torneoBean.crear}"
+                                 icon="pi pi-plus"
+                                 update="@form :tablaForm"
+                                 styleClass="ui-button-raised"/>
+
+                <h:outputText value="#{torneoBean.mensaje}"
+                              styleClass="#{torneoBean.mensaje == 'Torneo creado exitosamente.'
+                                           ? 'gt-msg-ok' : 'gt-msg-err'}"
+                              rendered="#{not empty torneoBean.mensaje}"/>
+            </h:form>
+        </div>
+
+        <!-- ── Tabla de torneos ───────────────────────────── -->
+        <div class="gt-panel" id="tablaForm">
+            <h:form id="tablaForm">
+                <p:dataTable value="#{torneoBean.torneos}" var="t"
+                             emptyMessage="No hay torneos registrados."
+                             stripedRows="true" hover="true">
+
+                    <p:column headerText="ID">
+                        <h:outputText value="#{t.id}"/>
+                    </p:column>
+
+                    <p:column headerText="Nombre">
+                        <h:outputText value="#{t.nombre}"/>
+                    </p:column>
+
+                    <p:column headerText="Año">
+                        <h:outputText value="#{t.anio}"/>
+                    </p:column>
+
+                    <p:column headerText="Estado">
+                        <p:tag value="#{t.estado}"
+                               severity="#{t.estado == 'Activo' ? 'success' : 'danger'}"/>
+                    </p:column>
+
+                    <p:column headerText="Acciones">
+                        <!-- Seleccionar como torneo activo -->
+                        <p:commandButton icon="pi pi-check"
+                                         title="Seleccionar"
+                                         action="#{torneoBean.seleccionar(t)}"
+                                         update="@all"
+                                         styleClass="ui-button-success"
+                                         style="margin-right:6px"/>
+                        <!-- Finalizar torneo -->
+                        <p:commandButton icon="pi pi-lock"
+                                         title="Finalizar"
+                                         action="#{torneoBean.finalizar(t.id)}"
+                                         update="@form"
+                                         styleClass="ui-button-warning"
+                                         rendered="#{t.estado == 'Activo'}">
+                            <p:confirm header="Confirmar"
+                                       message="¿Finalizar el torneo #{t.nombre}? Esta acción bloqueará nuevos partidos."
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+
+                </p:dataTable>
+            </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>
+</html>

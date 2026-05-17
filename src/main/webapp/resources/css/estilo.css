@@ -1,0 +1,113 @@
+/* ── Variables Champions League ─────────────────────── */
+:root {
+    --azul:       #1a1f71;
+    --azul-claro: #253ca5;
+    --dorado:     #c8a951;
+    --blanco:     #ffffff;
+    --gris-fondo: #f4f6fb;
+    --gris-borde: #dde3f0;
+    --rojo:       #d32f2f;
+    --verde:      #2e7d32;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--gris-fondo);
+    color: #222;
+}
+
+/* ── Header ─────────────────────────────────────────── */
+.gt-header {
+    background: linear-gradient(135deg, var(--azul), var(--azul-claro));
+    color: var(--blanco);
+    padding: 14px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.gt-header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.gt-logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.gt-torneo-activo {
+    font-size: 0.9rem;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+/* ── Menú ────────────────────────────────────────────── */
+.gt-menu {
+    background: var(--azul-claro) !important;
+    border-radius: 0 !important;
+    border: none !important;
+    padding: 0 24px !important;
+}
+.gt-menu .ui-menuitem-link {
+    color: var(--blanco) !important;
+    font-weight: 600;
+    padding: 12px 16px !important;
+}
+.gt-menu .ui-menuitem-link:hover {
+    background: var(--dorado) !important;
+    color: var(--azul) !important;
+}
+
+/* ── Contenido ───────────────────────────────────────── */
+.gt-contenido {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+/* ── Títulos de sección ──────────────────────────────── */
+.gt-titulo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--dorado);
+}
+
+/* ── Paneles ─────────────────────────────────────────── */
+.gt-panel {
+    background: var(--blanco);
+    border: 1px solid var(--gris-borde);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* ── Mensajes ────────────────────────────────────────── */
+.gt-msg-ok  { color: var(--verde); font-weight: 600; margin-top: 10px; }
+.gt-msg-err { color: var(--rojo);  font-weight: 600; margin-top: 10px; }
+
+/* ── Tablas PrimeFaces ───────────────────────────────── */
+.ui-datatable thead th {
+    background: var(--azul) !important;
+    color: var(--blanco) !important;
+    font-weight: 700;
+}
+.ui-datatable tbody tr:hover {
+    background: #e8ecf8 !important;
+}
+
+/* ── Footer ──────────────────────────────────────────── */
+.gt-footer {
+    text-align: center;
+    padding: 16px;
+    color: #888;
+    font-size: 0.8rem;
+    border-top: 1px solid var(--gris-borde);
+    margin-top: 40px;
+}
