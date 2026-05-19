@@ -6,6 +6,7 @@ public class Gol {
 	private int idJugador;
 	private int minuto;
 	private String nombreJugador; // auxiliar
+	private String nombreEquipo; // ← NUEVO: para mostrar el equipo del goleador
 
 	public Gol() {
 	}
@@ -49,4 +50,12 @@ public class Gol {
 	public void setNombreJugador(String n) {
 		this.nombreJugador = n;
 	}
+
+	public String getNombreEquipo() {
+		return nombreEquipo;
+	} // ← NUEVO
+
+	public void setNombreEquipo(String n) {
+		this.nombreEquipo = n;
+	} // ← NUEVO
 }

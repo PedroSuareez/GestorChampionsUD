@@ -25,7 +25,7 @@ public class EquipoBean implements Serializable {
 
     private String nombre;
     private String ciudad;
-    private int    idGrupo;
+    private Integer idGrupo;
     private String mensaje;
 
     public List<Equipo> getEquipos() {
@@ -44,16 +44,22 @@ public class EquipoBean implements Serializable {
             return;
         }
 
-        // ← Pasa el id del torneo activo
+        Integer maxPorGrupo = torneoBean.getTorneoActivo().getCantidadEquiposPorGrupo();
+        if (maxPorGrupo == null || maxPorGrupo <= 0) {
+            mensaje = "Error: el torneo no tiene configurada la cantidad de equipos por grupo.";
+            return;
+        }
+
         String error = equipoService.crear(
             nombre, ciudad, idGrupo,
-            torneoBean.getTorneoActivo().getId()  // ← nuevo parámetro
+            torneoBean.getTorneoActivo().getId(),
+            maxPorGrupo
         );
 
         if (error == null) {
             mensaje = "✅ Equipo registrado exitosamente.";
-            nombre  = null;
-            ciudad  = null;
+            nombre = null;
+            ciudad = null;
             idGrupo = 0;
         } else {
             mensaje = "Error: " + error;
@@ -63,16 +69,24 @@ public class EquipoBean implements Serializable {
         String error = equipoService.desactivar(id);
         mensaje = (error == null) ? "Equipo desactivado correctamente." : "Error: " + error;
     }
+    
+    public java.util.Map<String, List<Equipo>> getEquiposAgrupados() {
+        java.util.Map<String, List<Equipo>> mapa = new java.util.LinkedHashMap<>();
+        for (Equipo e : getEquipos()) {
+            mapa.computeIfAbsent(e.getNombreGrupo(), k -> new java.util.ArrayList<>()).add(e);
+        }
+        return mapa;
+    }
 
     // ── Getters ───────────────────────────────────────────────
     public String getNombre()  { return nombre; }
     public String getCiudad()  { return ciudad; }
-    public int    getIdGrupo() { return idGrupo; }
     public String getMensaje() { return mensaje; }
 
     // ── Setters ───────────────────────────────────────────────
     public void setNombre(String n)  { this.nombre  = n; }
     public void setCiudad(String c)  { this.ciudad  = c; }
-    public void setIdGrupo(int g)    { this.idGrupo = g; }
     public void setMensaje(String m) { this.mensaje  = m; }
+    public Integer getIdGrupo() { return idGrupo; }
+    public void setIdGrupo(Integer g) { this.idGrupo = g; }
 }

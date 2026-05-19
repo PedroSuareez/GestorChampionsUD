@@ -7,6 +7,7 @@ public class Tarjeta {
 	private String tipo;
 	private int minuto;
 	private String nombreJugador; // auxiliar
+	private String nombreEquipo; // ← NUEVO: para mostrar el equipo del sancionado
 
 	public Tarjeta() {
 	}
@@ -58,4 +59,12 @@ public class Tarjeta {
 	public void setNombreJugador(String n) {
 		this.nombreJugador = n;
 	}
+
+	public String getNombreEquipo() {
+		return nombreEquipo;
+	} // ← NUEVO
+
+	public void setNombreEquipo(String n) {
+		this.nombreEquipo = n;
+	} // ← NUEVO
 }

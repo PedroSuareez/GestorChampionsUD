@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
-	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
-
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui"
+	xmlns:c="jakarta.tags.core">
 <h:head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -463,47 +463,59 @@ body {
 			<div class="gt-card-body" style="padding: 0;">
 				<div class="gt-table-wrap">
 					<h:form id="formEquipos">
-						<p:dataTable value="#{equipoBean.equipos}" var="e"
-							emptyMessage="No hay equipos registrados para este torneo."
-							rendered="#{torneoBean.torneoActivo != null}">
+						<h:panelGroup rendered="#{torneoBean.torneoActivo != null}"
+							layout="block">
+							<c:forEach items="#{equipoBean.equiposAgrupados}" var="entrada">
+								<div style="margin-bottom: 0;">
+									<!-- Cabecera del grupo -->
+									<div
+										style="background: var(--verde-osc); color: var(--blanco); padding: 10px 20px; display: flex; align-items: center; gap: 12px;">
+										<span
+											style="background: var(--dorado); color: var(--verde-osc); border-radius: 8px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800;">
+											#{entrada.key} </span> <span
+											style="font-size: 0.82rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
+											Grupo #{entrada.key} </span>
+									</div>
 
-							<p:column headerText="Equipo" style="min-width:140px;">
-								<h:outputText value="#{e.nombre}" style="font-weight:600;" />
-							</p:column>
+									<!-- Tabla del grupo -->
+									<p:dataTable value="#{entrada.value}" var="e"
+										emptyMessage="Sin equipos en este grupo.">
 
-							<p:column headerText="Ciudad" style="min-width:120px;">
-								<h:outputText value="#{e.ciudad}" />
-							</p:column>
+										<p:column headerText="Equipo" style="min-width:140px;">
+											<h:outputText value="#{e.nombre}" style="font-weight:600;" />
+										</p:column>
 
-							<p:column headerText="Grupo"
-								style="width:80px; text-align:center;">
-								<span class="grupo-chip">#{e.nombreGrupo}</span>
-							</p:column>
+										<p:column headerText="Ciudad" style="min-width:120px;">
+											<h:outputText value="#{e.ciudad}" />
+										</p:column>
 
-							<p:column headerText="Estado"
-								style="width:100px; text-align:center;">
-								<h:panelGroup rendered="#{e.activo}">
-									<span class="activo-badge">Activo</span>
-								</h:panelGroup>
-								<h:panelGroup rendered="#{!e.activo}">
-									<span class="inactivo-badge">Inactivo</span>
-								</h:panelGroup>
-							</p:column>
+										<p:column headerText="Estado"
+											style="width:100px; text-align:center;">
+											<h:panelGroup rendered="#{e.activo}">
+												<span class="activo-badge">Activo</span>
+											</h:panelGroup>
+											<h:panelGroup rendered="#{!e.activo}">
+												<span class="inactivo-badge">Inactivo</span>
+											</h:panelGroup>
+										</p:column>
 
-							<p:column headerText="Acción"
-								style="width:110px; text-align:center;">
-								<div class="btn-desactivar">
-									<p:commandButton value="Desactivar" icon="pi pi-ban"
-										action="#{equipoBean.desactivar(e.id)}"
-										update="formEquipos formCrearEquipo" rendered="#{e.activo}">
-										<p:confirm header="¿Desactivar equipo?"
-											message="El equipo #{e.nombre} será marcado como inactivo. ¿Continuar?"
-											icon="pi pi-exclamation-triangle" />
-									</p:commandButton>
+										<p:column headerText="Acción"
+											style="width:110px; text-align:center;">
+											<div class="btn-desactivar">
+												<p:commandButton value="Desactivar" icon="pi pi-ban"
+													action="#{equipoBean.desactivar(e.id)}"
+													update="formEquipos formCrearEquipo" rendered="#{e.activo}">
+													<p:confirm header="¿Desactivar equipo?"
+														message="El equipo #{e.nombre} será marcado como inactivo. ¿Continuar?"
+														icon="pi pi-exclamation-triangle" />
+												</p:commandButton>
+											</div>
+										</p:column>
+
+									</p:dataTable>
 								</div>
-							</p:column>
-
-						</p:dataTable>
+							</c:forEach>
+						</h:panelGroup>
 
 						<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
 							<div class="gt-aviso">
@@ -511,7 +523,6 @@ body {
 								<p>Selecciona un torneo en el inicio para ver sus equipos.</p>
 							</div>
 						</h:panelGroup>
-
 					</h:form>
 				</div>
 			</div>

@@ -49,4 +49,16 @@ public class TarjetaService {
         boolean ok = tarjetaRepo.insertar(t);
         return ok ? null : "Error al registrar la tarjeta.";
     }
+    
+    public List<Tarjeta> disciplinaPorTorneoFiltrada(int idTorneo) {
+        return tarjetaRepo.disciplinaPorTorneoFiltrada(idTorneo);
+    }
+    
+    public List<Object[]> masAmarillas(int idTorneo) {
+        return tarjetaRepo.masAmarillas(idTorneo);
+    }
+    
+    public List<Object[]> masRojas(int idTorneo) {
+        return tarjetaRepo.masRojas(idTorneo);
+    }
 }

@@ -43,4 +43,28 @@ public class ClasificadoRepository {
         t.setPts      (rs.getInt   ("Pts"));
         return t;
     }
+    
+ // Obtiene los N primeros de cada grupo para un torneo
+    public List<TablaPosiciones> clasificadosPorTorneo(int idTorneo, int clasificadosPorGrupo) {
+        List<TablaPosiciones> todos = tablaPorTorneo(idTorneo);
+        List<TablaPosiciones> clasificados = new ArrayList<>();
+
+        // La vista ya viene ordenada por grupo y puntos desc
+        // Agrupamos y tomamos los N primeros de cada grupo
+        int contadorEnGrupo = 0;
+        int idGrupoActual = -1;
+
+        for (TablaPosiciones t : todos) {
+            if (t.getIdGrupo() != idGrupoActual) {
+                idGrupoActual = t.getIdGrupo();
+                contadorEnGrupo = 0;
+            }
+            if (contadorEnGrupo < clasificadosPorGrupo) {
+                t.setPosicionEnGrupo(contadorEnGrupo + 1); // 1 = primero, 2 = segundo
+                clasificados.add(t);
+                contadorEnGrupo++;
+            }
+        }
+        return clasificados;
+    }
 }

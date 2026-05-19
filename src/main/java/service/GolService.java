@@ -14,6 +14,11 @@ public class GolService {
     public List<Gol> listarPorPartido(int idPartido) {
         return golRepo.listarPorPartido(idPartido);
     }
+    
+    public List<model.Goleador> rankingGoleadoresPorTorneo(int idTorneo) {
+        return golRepo.rankingGoleadoresPorTorneo(idTorneo);
+    }
+    
 
     // ── Registrar gol (Reglas 5, 15) ──────────────────────────
     public String registrar(int idPartido, int idJugador, int minuto) {
@@ -41,4 +46,13 @@ public class GolService {
         boolean ok = golRepo.insertar(g);
         return ok ? null : "Error al registrar el gol.";
     }
+    public List<Object[]> equiposMasGoleadores(int idTorneo) {
+        return golRepo.equiposMasGoleadores(idTorneo);
+    }
+    
+    public List<Object[]> equiposMenosGoleados(int idTorneo) {
+        return golRepo.equiposMenosGoleados(idTorneo);
+    }
+    
+    
 }

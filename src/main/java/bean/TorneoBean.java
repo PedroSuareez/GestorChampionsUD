@@ -14,49 +14,101 @@ public class TorneoBean implements Serializable {
 
     private final TorneoService service = new TorneoService();
 
-    // Campos del formulario
     private String nombre;
-    private int    anio;
+    private Integer anio;
+    private Integer cantidadEquiposPorGrupo;
     private String mensaje;
 
-    // Torneo seleccionado en sesión (usado por otros beans)
     private Torneo torneoActivo;
 
-    // ── Listar ────────────────────────────────────────────────
     public List<Torneo> getTorneos() {
         return service.listarTodos();
     }
 
-    // ── Crear ─────────────────────────────────────────────────
     public void crear() {
-        mensaje = service.crear(nombre, anio);
-        if (mensaje == null) {
-            mensaje = "Torneo creado exitosamente.";
-            nombre  = null;
-            anio    = 0;
+        if (nombre == null || nombre.trim().isEmpty()) {
+            mensaje = "El nombre es obligatorio.";
+            return;
         }
+        if (anio == null || anio < 2000 || anio > 2100) {
+            mensaje = "El año no es válido.";
+            return;
+        }
+        if (cantidadEquiposPorGrupo == null || cantidadEquiposPorGrupo <= 0) {
+            mensaje = "La cantidad de equipos por grupo debe ser mayor que 0.";
+            return;
+        }
+        String error = service.crear(nombre, anio, cantidadEquiposPorGrupo, formatoEliminatoria);
+        if (error != null) {
+            mensaje = error;
+            return;
+        }
+        mensaje = "Torneo creado correctamente.";
+        formatoEliminatoria = null;
     }
 
-    // ── Seleccionar torneo activo ─────────────────────────────
     public void seleccionar(Torneo t) {
         this.torneoActivo = t;
     }
 
-    // ── Finalizar ─────────────────────────────────────────────
     public void finalizar(int id) {
         mensaje = service.finalizar(id);
         if (mensaje == null) mensaje = "Torneo finalizado.";
-        if (torneoActivo != null && torneoActivo.getId() == id)
+        if (torneoActivo != null && torneoActivo.getId() == id) {
             torneoActivo = service.buscarPorId(id);
+        }
+    }
+    
+    private String formatoEliminatoria;
+
+    public void actualizarFormato() {
+        if (torneoActivo == null) {
+            mensaje = "Seleccione un torneo primero.";
+            return;
+        }
+        mensaje = service.actualizarFormato(torneoActivo.getId(), formatoEliminatoria);
+        if (mensaje == null) {
+            mensaje = "Formato actualizado correctamente.";
+            torneoActivo = service.buscarPorId(torneoActivo.getId());
+        }
     }
 
-    // ── Getters y Setters ─────────────────────────────────────
-    public String  getNombre()       { return nombre; }
-    public int     getAnio()         { return anio; }
-    public String  getMensaje()      { return mensaje; }
-    public Torneo  getTorneoActivo() { return torneoActivo; }
+    public String getFormatoEliminatoria() { return formatoEliminatoria; }
+    public void setFormatoEliminatoria(String f) { this.formatoEliminatoria = f; }
 
-    public void setNombre(String n)      { this.nombre = n; }
-    public void setAnio(int a)           { this.anio   = a; }
-    public void setTorneoActivo(Torneo t){ this.torneoActivo = t; }
+    public String getNombre() {
+        return nombre;
+    }
+
+    public Integer getAnio() {
+        return anio;
+    }
+
+    public Integer getCantidadEquiposPorGrupo() {
+        return cantidadEquiposPorGrupo;
+    }
+
+    public String getMensaje() {
+        return mensaje;
+    }
+
+    public Torneo getTorneoActivo() {
+        return torneoActivo;
+    }
+
+    public void setNombre(String n) {
+        this.nombre = n;
+    }
+
+    public void setAnio(Integer a) {
+        this.anio = a;
+    }
+
+    public void setCantidadEquiposPorGrupo(Integer cantidadEquiposPorGrupo) {
+        this.cantidadEquiposPorGrupo = cantidadEquiposPorGrupo;
+    }
+
+    public void setTorneoActivo(Torneo t) {
+        this.torneoActivo = t;
+    }
 }

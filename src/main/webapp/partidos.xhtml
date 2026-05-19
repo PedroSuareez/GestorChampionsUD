@@ -535,70 +535,172 @@ body {
 					</div>
 				</div>
 
-				<!-- Programar fase eliminatoria -->
-				<div class="gt-card">
-					<div class="gt-card-header eliminatoria">
-						<span>🏆</span> Programar — Fase Eliminatoria
-					</div>
-					<div class="gt-card-body">
-						<h:form id="formElim">
-							<div class="gt-field">
-								<label for="localE">Equipo local</label>
-								<p:selectOneMenu id="localE"
-									value="#{partidoBean.idEquipoLocal}" required="true"
-									requiredMessage="Seleccione el equipo local.">
-									<f:selectItem itemLabel="— Seleccione —" itemValue="0"
-										noSelectionOption="true" />
-									<f:selectItems value="#{partidoBean.equipos}" var="equipo"
-										itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
-								</p:selectOneMenu>
-								<p:message for="localE" />
-							</div>
-							<div class="gt-field">
-								<label for="visitanteE">Equipo visitante</label>
-								<p:selectOneMenu id="visitanteE"
-									value="#{partidoBean.idEquipoVisitante}" required="true"
-									requiredMessage="Seleccione el equipo visitante.">
-									<f:selectItem itemLabel="— Seleccione —" itemValue="0"
-										noSelectionOption="true" />
-									<f:selectItems value="#{partidoBean.equipos}" var="equipo"
-										itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
-								</p:selectOneMenu>
-								<p:message for="visitanteE" />
-							</div>
-							<div class="gt-field">
-								<label for="fechaE">Fecha del partido</label>
-								<p:datePicker id="fechaE" value="#{partidoBean.fecha}"
-									pattern="yyyy-MM-dd" required="true"
-									requiredMessage="La fecha es obligatoria." showIcon="true"
-									converterMessage="Formato: yyyy-MM-dd" />
-								<p:message for="fechaE" />
-							</div>
-							<div class="gt-field">
-								<label for="faseE">Fase</label>
-								<p:selectOneMenu id="faseE" value="#{partidoBean.fase}"
-									required="true" requiredMessage="Seleccione la fase.">
-									<f:selectItem itemLabel="Cuartos de Final" itemValue="CUARTOS" />
-									<f:selectItem itemLabel="Semifinal" itemValue="SEMIFINAL" />
-									<f:selectItem itemLabel="Final" itemValue="FINAL" />
-								</p:selectOneMenu>
-								<p:message for="faseE" />
-							</div>
-							<div class="btn-elim">
-								<p:commandButton value="Programar partido"
-									icon="pi pi-calendar-plus"
-									action="#{partidoBean.programarEliminatoria}"
-									update="formElim :formTablaElim:dtElim" />
-							</div>
-							<h:panelGroup rendered="#{not empty partidoBean.mensaje}">
+				<!-- Generar fase eliminatoria automática -->
+				<!-- ── Generadores de fase eliminatoria ── -->
+				<div class="gt-forms-row">
+
+					<!-- Cuartos -->
+					<div class="gt-card">
+						<div class="gt-card-header eliminatoria">
+							<span>⚔️</span> Generar — Cuartos de Final
+						</div>
+						<div class="gt-card-body">
+							<h:form id="formGenCuartos">
+								<div class="gt-field">
+									<label>Formato activo</label>
+									<div
+										style="background: #e3f2fd; border-radius: 8px; padding: 10px; font-size: 0.85rem; color: #1565c0; border: 1px solid #bbdefb;">
+										<strong>#{torneoBean.torneoActivo.formatoEliminatoria}</strong>
+									</div>
+								</div>
+								<div class="gt-field">
+									<label for="fechaCuartos">Fecha base</label>
+									<p:datePicker id="fechaCuartos"
+										value="#{partidoBean.fechaEliminatoria}" pattern="yyyy-MM-dd"
+										showIcon="true" required="true"
+										requiredMessage="La fecha es obligatoria." />
+									<p:message for="fechaCuartos" />
+								</div>
 								<div
-									class="gt-msg #{partidoBean.mensaje.startsWith('Error') or partidoBean.mensaje.startsWith('Debe') or partidoBean.mensaje.startsWith('Use') or partidoBean.mensaje.startsWith('Un equipo') ? 'error' : ''}">
-									#{partidoBean.mensaje}</div>
-							</h:panelGroup>
-						</h:form>
+									style="background: #fff8e1; border-radius: 8px; padding: 10px; font-size: 0.8rem; color: #e65100; border: 1px solid #ffe082; margin-bottom: 14px;">
+									⚠️ Requiere todos los partidos de grupos con resultado.</div>
+								<div class="btn-elim">
+									<p:commandButton value="Generar cuartos automáticamente"
+										icon="pi pi-bolt" action="#{partidoBean.generarEliminatoria}"
+										update="formGenCuartos :formTablaElim:dtElim" />
+								</div>
+								<h:panelGroup rendered="#{not empty partidoBean.mensaje}">
+									<div
+										class="gt-msg #{partidoBean.mensaje.startsWith('Error')
+                        or partidoBean.mensaje.startsWith('Aún')
+                        or partidoBean.mensaje.startsWith('No')
+                        or partidoBean.mensaje.startsWith('La fecha') ? 'error' : ''}">
+										#{partidoBean.mensaje}</div>
+								</h:panelGroup>
+							</h:form>
+						</div>
 					</div>
+
+					<!-- Semifinal -->
+					<div class="gt-card">
+						<div class="gt-card-header eliminatoria">
+							<span>🥈</span> Generar — Semifinal
+						</div>
+						<div class="gt-card-body">
+							<h:form id="formGenSemi">
+								<div class="gt-field">
+									<label for="fechaSemi">Fecha base</label>
+									<p:datePicker id="fechaSemi"
+										value="#{partidoBean.fechaSemifinal}" pattern="yyyy-MM-dd"
+										showIcon="true" required="true"
+										requiredMessage="La fecha es obligatoria." />
+									<p:message for="fechaSemi" />
+								</div>
+								<div
+									style="background: #fff8e1; border-radius: 8px; padding: 10px; font-size: 0.8rem; color: #e65100; border: 1px solid #ffe082; margin-bottom: 14px;">
+									⚠️ Requiere todos los cuartos con resultado.</div>
+								<div class="btn-elim">
+									<p:commandButton value="Generar semifinales automáticamente"
+										icon="pi pi-bolt" action="#{partidoBean.generarSemifinal}"
+										update="formGenSemi :formTablaElim:dtElim" />
+								</div>
+								<h:panelGroup rendered="#{not empty partidoBean.mensaje}">
+									<div
+										class="gt-msg #{partidoBean.mensaje.startsWith('Error')
+                        or partidoBean.mensaje.startsWith('Aún')
+                        or partidoBean.mensaje.startsWith('No')
+                        or partidoBean.mensaje.startsWith('La fecha') ? 'error' : ''}">
+										#{partidoBean.mensaje}</div>
+								</h:panelGroup>
+							</h:form>
+						</div>
+					</div>
+
+					<!-- Final -->
+					<div class="gt-card">
+						<div class="gt-card-header" style="background: #e65100;">
+							<span>🥇</span> Generar — Final
+						</div>
+						<div class="gt-card-body">
+							<h:form id="formGenFinal">
+								<div class="gt-field">
+									<label for="fechaFinal">Fecha de la final</label>
+									<p:datePicker id="fechaFinal" value="#{partidoBean.fechaFinal}"
+										pattern="yyyy-MM-dd" showIcon="true" required="true"
+										requiredMessage="La fecha es obligatoria." />
+									<p:message for="fechaFinal" />
+								</div>
+								<div
+									style="background: #fff8e1; border-radius: 8px; padding: 10px; font-size: 0.8rem; color: #e65100; border: 1px solid #ffe082; margin-bottom: 14px;">
+									⚠️ Requiere ambas semifinales con resultado.</div>
+								<div class="btn-elim">
+									<p:commandButton value="Generar final automáticamente"
+										icon="pi pi-bolt" action="#{partidoBean.generarFinal}"
+										update="formGenFinal :formTablaElim:dtElim" />
+								</div>
+								<h:panelGroup rendered="#{not empty partidoBean.mensaje}">
+									<div
+										class="gt-msg #{partidoBean.mensaje.startsWith('Error')
+                        or partidoBean.mensaje.startsWith('Aún')
+                        or partidoBean.mensaje.startsWith('No')
+                        or partidoBean.mensaje.startsWith('La fecha') ? 'error' : ''}">
+										#{partidoBean.mensaje}</div>
+								</h:panelGroup>
+							</h:form>
+						</div>
+					</div>
+
 				</div>
 
+			</div>
+			<!-- ── Autoprogramar fase de grupos ── -->
+			<div class="gt-card" style="margin-top: 4px;">
+				<div class="gt-card-header">
+					<span>⚡</span> Autoprogramar — Fase de Grupos
+				</div>
+				<div class="gt-card-body">
+					<h:form id="formAuto">
+						<div class="gt-forms-row"
+							style="grid-template-columns: 1fr 1fr auto; align-items: end;">
+							<div class="gt-field">
+								<label for="grupoAuto">Grupo</label>
+								<p:selectOneMenu id="grupoAuto"
+									value="#{partidoBean.idGrupoAutop}" required="true"
+									requiredMessage="Seleccione un grupo.">
+									<f:selectItem itemLabel="— Seleccione —" itemValue="0"
+										noSelectionOption="true" />
+									<f:selectItems value="#{equipoBean.grupos}" var="grupo"
+										itemLabel="Grupo #{grupo.nombre}" itemValue="#{grupo.id}" />
+								</p:selectOneMenu>
+								<p:message for="grupoAuto" />
+							</div>
+							<div class="gt-field">
+								<label for="fechaAuto">Fecha del primer partido</label>
+								<p:datePicker id="fechaAuto"
+									value="#{partidoBean.fechaInicioAutop}" pattern="yyyy-MM-dd"
+									required="true" requiredMessage="La fecha es obligatoria."
+									showIcon="true" />
+								<p:message for="fechaAuto" />
+							</div>
+							<div class="btn-programar">
+								<p:commandButton value="Autoprogramar grupo" icon="pi pi-bolt"
+									action="#{partidoBean.autoprogramar}"
+									update="formAuto :formTablaGrupos:dtGrupos" />
+							</div>
+							<div class="btn-programar" style="margin-top: 8px;">
+								<p:commandButton value="Simular grupo" icon="pi pi-play"
+									action="#{partidoBean.simularGrupo}"
+									update="formAuto :formTablaGrupos:dtGrupos"
+									style="background:#6a1b9a; border-color:#6a1b9a;" />
+							</div>
+						</div>
+						<h:panelGroup rendered="#{not empty partidoBean.mensaje}">
+							<div
+								class="gt-msg #{partidoBean.mensaje.startsWith('Error') or partidoBean.mensaje.startsWith('El grupo') or partidoBean.mensaje.startsWith('Seleccione') or partidoBean.mensaje.startsWith('La fecha') ? 'error' : ''}">
+								#{partidoBean.mensaje}</div>
+						</h:panelGroup>
+					</h:form>
+				</div>
 			</div>
 
 			<!-- Tabla partidos de grupos -->
@@ -621,6 +723,11 @@ body {
 									<h:outputText value="#{partido.nombreEquipoVisitante}"
 										style="font-weight:600;" />
 								</p:column>
+								<p:column headerText="Grupo"
+									style="width:140px; text-align:center;">
+									<h:outputText
+										value="#{partido.nombreGrupoLocal} / #{partido.nombreGrupoVisitante}" />
+								</p:column>
 								<p:column headerText="Fecha" style="width:110px;">
 									<h:outputText value="#{partido.fecha}" />
 								</p:column>
@@ -639,11 +746,9 @@ body {
 									<div class="btn-resultado">
 										<p:commandButton value="Resultado" icon="pi pi-pencil"
 											rendered="#{!partido.tieneResultado}"
+											action="#{partidoBean.seleccionarPartido(partido.id)}"
 											oncomplete="PF('dlgResultado').show()"
-											update=":formDialogResultado">
-											<f:setPropertyActionListener
-												target="#{partidoBean.idPartido}" value="#{partido.id}" />
-										</p:commandButton>
+											update=":formDialogResultado" />
 									</div>
 								</p:column>
 
@@ -696,16 +801,29 @@ body {
 										<span class="pendiente">Pendiente</span>
 									</h:panelGroup>
 								</p:column>
+								<p:column headerText="Editar fecha"
+									style="width:160px; text-align:center;">
+									<p:inplace>
+										<p:datePicker value="#{partido.fecha}" pattern="yyyy-MM-dd"
+											showIcon="true" />
+										<f:facet name="output">
+											<h:outputText value="#{partido.fecha}" />
+										</f:facet>
+									</p:inplace>
+									<p:commandButton value="✓"
+										action="#{partidoBean.actualizarFechaPartido(partido.id, partido.fecha)}"
+										update=":formTablaElim:dtElim"
+										style="background:#1565c0; border-color:#1565c0; 
+               padding:4px 10px; font-size:0.78rem; margin-left:6px;" />
+								</p:column>
 								<p:column headerText="Acción"
 									style="width:120px; text-align:center;">
 									<div class="btn-resultado">
 										<p:commandButton value="Resultado" icon="pi pi-pencil"
 											rendered="#{!partido.tieneResultado}"
+											action="#{partidoBean.seleccionarPartido(partido.id)}"
 											oncomplete="PF('dlgResultado').show()"
-											update=":formDialogResultado">
-											<f:setPropertyActionListener
-												target="#{partidoBean.idPartido}" value="#{partido.id}" />
-										</p:commandButton>
+											update=":formDialogResultado" />
 									</div>
 								</p:column>
 
@@ -719,33 +837,176 @@ body {
 	</div>
 
 	<!-- Dialog registrar resultado -->
+	<!-- ══ DIALOG REGISTRAR RESULTADO + GOLES + TARJETAS ══ -->
 	<h:form id="formDialogResultado">
-		<p:dialog header="Registrar Resultado" widgetVar="dlgResultado"
-			modal="true" width="340" showEffect="fade" hideEffect="fade"
-			resizable="false">
-			<div style="padding: 16px;">
-				<div class="dlg-field">
-					<label>Goles equipo local</label>
-					<p:inputText value="#{partidoBean.golesLocal}"
-						style="width:100%; text-align:center; font-size:1.2rem; font-weight:700;" />
-				</div>
-				<div class="dlg-field">
-					<label>Goles equipo visitante</label>
-					<p:inputText value="#{partidoBean.golesVisitante}"
-						style="width:100%; text-align:center; font-size:1.2rem; font-weight:700;" />
-				</div>
-				<div class="btn-guardar" style="margin-top: 8px;">
-					<p:commandButton value="Guardar resultado" icon="pi pi-save"
-						action="#{partidoBean.registrarResultado}"
-						update="formDialogResultado :formTablaGrupos:dtGrupos :formTablaElim:dtElim"
-						oncomplete="if(!args.validationFailed) PF('dlgResultado').hide()" />
-				</div>
-				<h:panelGroup rendered="#{not empty partidoBean.mensaje}"
-					layout="block" style="margin-top:12px;">
+		<p:dialog header="Registrar Resultado del Partido"
+			widgetVar="dlgResultado" modal="true" width="600" showEffect="fade"
+			hideEffect="fade" resizable="false">
+
+			<div
+				style="padding: 16px; display: flex; flex-direction: column; gap: 20px;">
+
+				<!-- ── Marcador ── -->
+				<div style="background: #f0f9f3; border-radius: 8px; padding: 16px;">
+					<p
+						style="font-size: 0.78rem; font-weight: 700; color: #4a5e4a; text-transform: uppercase; margin-bottom: 12px;">
+						Marcador final</p>
 					<div
-						class="gt-msg #{partidoBean.mensaje.startsWith('Error') or partidoBean.mensaje.startsWith('Los goles') ? 'error' : ''}">
+						style="display: grid; grid-template-columns: 1fr 40px 1fr; gap: 8px; align-items: center;">
+						<p:inputText value="#{partidoBean.golesLocal}"
+							style="text-align:center; font-size:1.5rem; font-weight:700; width:100%;"
+							placeholder="0" />
+						<span style="text-align: center; font-weight: 700; color: #888;">—</span>
+						<p:inputText value="#{partidoBean.golesVisitante}"
+							style="text-align:center; font-size:1.5rem; font-weight:700; width:100%;"
+							placeholder="0" />
+					</div>
+					<div style="margin-top: 10px;">
+						<p:commandButton value="Guardar marcador" icon="pi pi-save"
+							action="#{partidoBean.registrarResultado}"
+							update="formDialogResultado :formTablaGrupos:dtGrupos :formTablaElim:dtElim"
+							style="width:100%;" />
+					</div>
+					<!-- Mensaje de error/éxito del marcador -->
+					<h:panelGroup rendered="#{not empty partidoBean.mensaje}"
+						layout="block">
+						<div
+							class="gt-msg #{partidoBean.mensaje.startsWith('Error') 
+            or partidoBean.mensaje.startsWith('Seleccione') 
+            or partidoBean.mensaje.startsWith('Minuto')
+            or partidoBean.mensaje.startsWith('No se')
+            or partidoBean.mensaje.startsWith('Los goles') ? 'error' : ''}">
+							#{partidoBean.mensaje}</div>
+					</h:panelGroup>
+				</div>
+
+				<!-- ── Registrar Gol ── -->
+				<div
+					style="background: #fff; border: 1px solid #d0d8d0; border-radius: 8px; padding: 16px;">
+					<p
+						style="font-size: 0.78rem; font-weight: 700; color: #4a5e4a; text-transform: uppercase; margin-bottom: 12px;">
+						⚽ Registrar gol</p>
+					<div
+						style="display: grid; grid-template-columns: 1fr 100px auto; gap: 8px; align-items: end;">
+						<div>
+							<label
+								style="font-size: 0.75rem; color: #4a5e4a; display: block; margin-bottom: 4px;">Jugador</label>
+							<p:selectOneMenu value="#{partidoBean.idJugadorGol}"
+								style="width:100%;">
+								<f:selectItem itemLabel="— Jugador —" itemValue="0"
+									noSelectionOption="true" />
+								<f:selectItems value="#{partidoBean.jugadoresPartidoActivo}"
+									var="jugador"
+									itemLabel="##{jugador.numeroCamiseta} #{jugador.nombre} #{jugador.apellido} — #{jugador.nombreEquipo}"
+									itemValue="#{jugador.id}" />
+							</p:selectOneMenu>
+						</div>
+						<div>
+							<label
+								style="font-size: 0.75rem; color: #4a5e4a; display: block; margin-bottom: 4px;">Minuto</label>
+							<p:inputText value="#{partidoBean.minutoGol}"
+								placeholder="ej: 45" style="width:100%;" />
+						</div>
+						<p:commandButton value="+" icon="pi pi-plus"
+							action="#{partidoBean.registrarGol}" update="formDialogResultado"
+							style="background:#1a7f3c; border-color:#1a7f3c;" />
+					</div>
+
+					<!-- Lista de goles registrados -->
+					<p:dataTable value="#{partidoBean.golesPartido}" var="gol"
+						emptyMessage="Sin goles registrados." style="margin-top:12px;"
+						rendered="#{not empty partidoBean.golesPartido}">
+						<p:column headerText="Min" style="width:50px; text-align:center;">
+							<span style="font-weight: 700;">#{gol.minuto}'</span>
+						</p:column>
+						<p:column headerText="Jugador">
+							<h:outputText value="#{gol.nombreJugador}" />
+						</p:column>
+						<p:column headerText="Equipo">
+							<h:outputText value="#{gol.nombreEquipo}" />
+						</p:column>
+						<p:column style="width:40px; text-align:center;">
+							<p:commandButton icon="pi pi-trash"
+								action="#{partidoBean.eliminarGol(gol.id)}"
+								update="formDialogResultado"
+								style="background:#c0392b; border-color:#c0392b; padding:4px 8px;"
+								onclick="return confirm('¿Eliminar este gol?')" />
+						</p:column>
+					</p:dataTable>
+				</div>
+
+				<!-- ── Registrar Tarjeta ── -->
+				<div
+					style="background: #fff; border: 1px solid #d0d8d0; border-radius: 8px; padding: 16px;">
+					<p
+						style="font-size: 0.78rem; font-weight: 700; color: #4a5e4a; text-transform: uppercase; margin-bottom: 12px;">
+						🟨 Registrar tarjeta</p>
+					<div
+						style="display: grid; grid-template-columns: 1fr 120px 100px auto; gap: 8px; align-items: end;">
+						<div>
+							<label
+								style="font-size: 0.75rem; color: #4a5e4a; display: block; margin-bottom: 4px;">Jugador</label>
+							<p:selectOneMenu value="#{partidoBean.idJugadorTarjeta}"
+								style="width:100%;">
+								<f:selectItem itemLabel="— Jugador —" itemValue="0"
+									noSelectionOption="true" />
+								<f:selectItems value="#{partidoBean.jugadoresPartidoActivo}"
+									var="jugador"
+									itemLabel="##{jugador.numeroCamiseta} #{jugador.nombre} #{jugador.apellido} — #{jugador.nombreEquipo}"
+									itemValue="#{jugador.id}" />
+							</p:selectOneMenu>
+						</div>
+						<div>
+							<label
+								style="font-size: 0.75rem; color: #4a5e4a; display: block; margin-bottom: 4px;">Tipo</label>
+							<p:selectOneMenu value="#{partidoBean.tipoTarjeta}"
+								style="width:100%;">
+								<f:selectItem itemLabel="Amarilla" itemValue="Amarilla" />
+								<f:selectItem itemLabel="Roja" itemValue="Roja" />
+							</p:selectOneMenu>
+						</div>
+						<div>
+							<label
+								style="font-size: 0.75rem; color: #4a5e4a; display: block; margin-bottom: 4px;">Minuto</label>
+							<p:inputText value="#{partidoBean.minutoTarjeta}"
+								placeholder="ej: 60" style="width:100%;" />
+						</div>
+						<p:commandButton value="+" icon="pi pi-plus"
+							action="#{partidoBean.registrarTarjeta}"
+							update="formDialogResultado"
+							style="background:#c0392b; border-color:#c0392b;" />
+					</div>
+
+					<!-- Lista de tarjetas registradas -->
+					<p:dataTable value="#{partidoBean.tarjetasPartido}" var="tarjeta"
+						emptyMessage="Sin tarjetas registradas." style="margin-top:12px;"
+						rendered="#{not empty partidoBean.tarjetasPartido}">
+						<p:column headerText="Min" style="width:50px; text-align:center;">
+							<span style="font-weight: 700;">#{tarjeta.minuto}'</span>
+						</p:column>
+						<p:column headerText="Jugador">
+							<h:outputText value="#{tarjeta.nombreJugador}" />
+						</p:column>
+						<p:column headerText="Equipo">
+							<h:outputText value="#{tarjeta.nombreEquipo}" />
+						</p:column>
+						<p:column headerText="Tipo" style="width:80px; text-align:center;">
+							<span
+								style="font-weight:700;
+                            color:#{tarjeta.tipo == 'Roja' ? '#c0392b' : '#f57c00'}">
+								#{tarjeta.tipo} </span>
+						</p:column>
+					</p:dataTable>
+				</div>
+
+				<!-- Mensaje de error/éxito -->
+				<h:panelGroup rendered="#{not empty partidoBean.mensaje}"
+					layout="block">
+					<div
+						class="gt-msg #{partidoBean.mensaje.startsWith('Error') or partidoBean.mensaje.startsWith('Seleccione') or partidoBean.mensaje.startsWith('Minuto') ? 'error' : ''}">
 						#{partidoBean.mensaje}</div>
 				</h:panelGroup>
+
 			</div>
 		</p:dialog>
 	</h:form>

@@ -14,6 +14,8 @@ public class TablaPosiciones {
     private int gc;
     private int dg;
     private int pts;
+    private int posicionEnGrupo;
+
 
     // Getters y Setters
     public int getIdTorneo()    { return idTorneo; }
@@ -43,4 +45,6 @@ public class TablaPosiciones {
     public void setGc(int v)          { this.gc = v; }
     public void setDg(int v)          { this.dg = v; }
     public void setPts(int v)         { this.pts = v; }
+    public int getPosicionEnGrupo() { return posicionEnGrupo; }
+    public void setPosicionEnGrupo(int v) { this.posicionEnGrupo = v; }
 }

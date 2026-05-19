@@ -13,11 +13,13 @@ public class GolRepository {
     public List<Gol> listarPorPartido(int idPartido) {
         List<Gol> lista = new ArrayList<>();
         String sql = "SELECT g.id, g.id_partido, g.id_jugador, g.minuto, "
-                   + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador "
-                   + "FROM Gol g "
-                   + "JOIN Jugador j ON g.id_jugador = j.id "
-                   + "WHERE g.id_partido = ? "
-                   + "ORDER BY g.minuto";
+                + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador, "
+                + "       e.nombre AS nombre_equipo "  // ← NUEVO
+                + "FROM Gol g "
+                + "JOIN Jugador j ON g.id_jugador = j.id "
+                + "JOIN Equipo e ON j.id_equipo = e.id " // ← NUEVO
+                + "WHERE g.id_partido = ? "
+                + "ORDER BY g.minuto";
 
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -72,6 +74,113 @@ public class GolRepository {
         g.setIdJugador    (rs.getInt   ("id_jugador"));
         g.setMinuto       (rs.getInt   ("minuto"));
         g.setNombreJugador(rs.getString("nombre_jugador"));
+        g.setNombreEquipo(rs.getString("nombre_equipo")); // ← NUEVO
         return g;
+    }
+    // ── Contar goles de un equipo en un partido ─────────────
+    public int contarPorEquipoYPartido(int idPartido, int idEquipo) {
+        String sql = "SELECT COUNT(*) FROM Gol g "
+                   + "JOIN Jugador j ON g.id_jugador = j.id "
+                   + "WHERE g.id_partido = ? AND j.id_equipo = ?";
+
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idPartido);
+            ps.setInt(2, idEquipo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+    
+    
+    public boolean eliminar(int idGol) {
+        String sql = "DELETE FROM Gol WHERE id = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idGol);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    
+    public List<model.Goleador> rankingGoleadoresPorTorneo(int idTorneo) {
+        List<model.Goleador> lista = new ArrayList<>();
+        String sql = "SELECT j.id, j.nombre, j.apellido, e.nombre AS equipo, "
+                   + "COUNT(*) AS goles "
+                   + "FROM Gol g "
+                   + "JOIN Jugador j ON g.id_jugador = j.id "
+                   + "JOIN Equipo e ON j.id_equipo = e.id "
+                   + "JOIN Grupo gr ON e.id_grupo = gr.id "
+                   + "JOIN Partido p ON g.id_partido = p.id "
+                   + "WHERE gr.id_torneo = ? "
+                   + "GROUP BY j.id, j.nombre, j.apellido, e.nombre "
+                   + "ORDER BY goles DESC, j.apellido ASC";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    model.Goleador g = new model.Goleador();
+                    g.setId(rs.getInt("id"));
+                    g.setNombre(rs.getString("nombre"));
+                    g.setApellido(rs.getString("apellido"));
+                    g.setEquipo(rs.getString("equipo"));
+                    g.setGoles(rs.getInt("goles"));
+                    lista.add(g);
+                }
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return lista;
+    }
+    
+    public List<Object[]> equiposMasGoleadores(int idTorneo) {
+        List<Object[]> lista = new ArrayList<>();
+        String sql = "SELECT e.nombre, SUM(CASE WHEN p.id_equipo_local = e.id "
+                   + "    THEN p.goles_local ELSE p.goles_visitante END) AS goles "
+                   + "FROM Equipo e "
+                   + "JOIN Partido p ON (p.id_equipo_local = e.id OR p.id_equipo_visitante = e.id) "
+                   + "JOIN Grupo g ON e.id_grupo = g.id "
+                   + "WHERE g.id_torneo = ? AND p.goles_local IS NOT NULL "
+                   + "GROUP BY e.id, e.nombre "
+                   + "ORDER BY goles DESC";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next())
+                    lista.add(new Object[]{rs.getString(1), rs.getInt(2)});
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return lista;
+    }
+    
+    
+    public List<Object[]> equiposMenosGoleados(int idTorneo) {
+        List<Object[]> lista = new ArrayList<>();
+        String sql = "SELECT e.nombre, SUM(CASE WHEN p.id_equipo_local = e.id "
+                   + "    THEN p.goles_visitante ELSE p.goles_local END) AS recibidos "
+                   + "FROM Equipo e "
+                   + "JOIN Partido p ON (p.id_equipo_local = e.id OR p.id_equipo_visitante = e.id) "
+                   + "JOIN Grupo g ON e.id_grupo = g.id "
+                   + "WHERE g.id_torneo = ? AND p.goles_local IS NOT NULL "
+                   + "GROUP BY e.id, e.nombre "
+                   + "ORDER BY recibidos ASC";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next())
+                    lista.add(new Object[]{rs.getString(1), rs.getInt(2)});
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return lista;
     }
 }

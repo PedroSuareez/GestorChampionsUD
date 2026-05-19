@@ -14,6 +14,9 @@ import java.util.List;
 public class GrupoBean implements Serializable {
 
 	private final GrupoService service = new GrupoService();
+	private Integer idGrupoSeleccionado;
+	private Integer idEquipoSeleccionado;
+	private String mensajeAsignacion;
 
 	@Inject
 	private TorneoBean torneoBean;
@@ -40,6 +43,26 @@ public class GrupoBean implements Serializable {
 			nombre = null;
 		}
 	}
+	public void agregarEquipoAGrupo() {
+	    if (torneoBean.getTorneoActivo() == null) {
+	        mensajeAsignacion = "Seleccione un torneo primero.";
+	        return;
+	    }
+
+	    String error = service.agregarEquipoAGrupo(
+	        idGrupoSeleccionado,
+	        idEquipoSeleccionado,
+	        torneoBean.getTorneoActivo().getCantidadEquiposPorGrupo()
+	    );
+
+	    if (error != null) {
+	        mensajeAsignacion = error;
+	        return;
+	    }
+
+	    mensajeAsignacion = "Equipo agregado al grupo correctamente.";
+	    idEquipoSeleccionado = null;
+	}
 
 	// ── Getters y Setters ─────────────────────────────────────
 	public String getNombre() {
@@ -53,4 +76,5 @@ public class GrupoBean implements Serializable {
 	public void setNombre(String n) {
 		this.nombre = n;
 	}
+	
 }

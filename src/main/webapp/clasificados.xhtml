@@ -1,506 +1,738 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="jakarta.faces.html"
-      xmlns:f="jakarta.faces.core"
-      xmlns:p="http://primefaces.org/ui"
-      xmlns:c="jakarta.tags.core">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui"
+	xmlns:c="jakarta.tags.core">
 
 <h:head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GoalTrack Champions — Clasificados</title>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>GoalTrack Champions — Clasificados</title>
 
-    <style>
-        :root {
-            --verde:      #1a7f3c;
-            --verde-osc:  #145f2d;
-            --dorado:     #c9a84c;
-            --dorado-cl:  #e8c96a;
-            --gris-fondo: #f4f6f4;
-            --gris-borde: #d0d8d0;
-            --texto:      #1c2b1c;
-            --texto-cl:   #4a5e4a;
-            --blanco:     #ffffff;
-            --rojo:       #c0392b;
-            --sombra:     0 2px 12px rgba(26,127,60,0.10);
-        }
+	<style>
+:root {
+	--verde: #1a7f3c;
+	--verde-osc: #145f2d;
+	--dorado: #c9a84c;
+	--dorado-cl: #e8c96a;
+	--gris-fondo: #f4f6f4;
+	--gris-borde: #d0d8d0;
+	--texto: #1c2b1c;
+	--texto-cl: #4a5e4a;
+	--blanco: #ffffff;
+	--rojo: #c0392b;
+	--sombra: 0 2px 12px rgba(26, 127, 60, 0.10);
+}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
 
-        body {
-            background: var(--gris-fondo);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--texto);
-            min-height: 100vh;
-        }
+body {
+	background: var(--gris-fondo);
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	color: var(--texto);
+	min-height: 100vh;
+}
 
-        .gt-header {
-            background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde) 60%, #2e9d50 100%);
-            padding: 0;
-            border-bottom: 4px solid var(--dorado);
-        }
-        .gt-header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px 32px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        .gt-logo {
-            width: 60px; height: 60px;
-            background: var(--dorado);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            flex-shrink: 0;
-            box-shadow: 0 0 0 4px rgba(201,168,76,0.3);
-        }
-        .gt-title-block h1 {
-            color: var(--blanco);
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            line-height: 1.1;
-        }
-        .gt-title-block span {
-            color: var(--dorado-cl);
-            font-size: 0.85rem;
-            font-weight: 400;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
+.gt-header {
+	background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde)
+		60%, #2e9d50 100%);
+	padding: 0;
+	border-bottom: 4px solid var(--dorado);
+}
 
-        .gt-activo-bar { background: var(--dorado); padding: 10px 32px; }
-        .gt-activo-bar-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--verde-osc);
-        }
-        .gt-activo-nombre { font-size: 1rem; font-weight: 700; }
-        .gt-badge {
-            background: var(--verde-osc);
-            color: var(--dorado-cl);
-            border-radius: 20px;
-            padding: 2px 12px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
+.gt-header-inner {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 20px 32px;
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
 
-        .gt-breadcrumb {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 16px 32px 0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.82rem;
-        }
-        .gt-breadcrumb a {
-            color: var(--verde);
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .gt-breadcrumb a:hover { text-decoration: underline; }
+.gt-logo {
+	width: 60px;
+	height: 60px;
+	background: var(--dorado);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 28px;
+	flex-shrink: 0;
+	box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.3);
+}
 
-        .gt-main {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 24px 32px 32px;
-            display: flex;
-            flex-direction: column;
-            gap: 28px;
-        }
+.gt-title-block h1 {
+	color: var(--blanco);
+	font-size: 1.75rem;
+	font-weight: 700;
+	letter-spacing: -0.5px;
+	line-height: 1.1;
+}
 
-        .gt-card {
-            background: var(--blanco);
-            border-radius: 12px;
-            box-shadow: var(--sombra);
-            border: 1px solid var(--gris-borde);
-        }
-        .gt-card-header {
-            background: var(--verde);
-            color: var(--blanco);
-            padding: 14px 20px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-radius: 12px 12px 0 0;
-        }
-        .gt-card-body { padding: 22px; }
+.gt-title-block span {
+	color: var(--dorado-cl);
+	font-size: 0.85rem;
+	font-weight: 400;
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+}
 
-        .gt-aviso {
-            padding: 32px;
-            text-align: center;
-            color: var(--texto-cl);
-            font-size: 0.9rem;
-        }
-        .gt-aviso .aviso-icon { font-size: 2.5rem; margin-bottom: 12px; }
-        .gt-aviso a { color: var(--verde); font-weight: 600; text-decoration: none; }
+.gt-activo-bar {
+	background: var(--dorado);
+	padding: 10px 32px;
+}
 
-        /* Aviso partidos pendientes */
-        .gt-pendiente {
-            background: #fff8e1;
-            border: 1.5px solid var(--dorado);
-            border-radius: 10px;
-            padding: 18px 24px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            font-size: 0.88rem;
-            color: #5d4037;
-            font-weight: 600;
-        }
-        .gt-pendiente .icon { font-size: 1.5rem; }
+.gt-activo-bar-inner {
+	max-width: 1200px;
+	margin: 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 0.88rem;
+	font-weight: 600;
+	color: var(--verde-osc);
+}
 
-        /* Grupo section */
-        .grupo-section {
-            margin-bottom: 32px;
-        }
-        .grupo-section:last-child { margin-bottom: 0; }
+.gt-activo-nombre {
+	font-size: 1rem;
+	font-weight: 700;
+}
 
-        .grupo-titulo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        .grupo-chip-grande {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--verde);
-            color: var(--blanco);
-            border-radius: 10px;
-            width: 44px;
-            height: 44px;
-            font-size: 1.1rem;
-            font-weight: 800;
-        }
-        .grupo-titulo h3 {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--verde-osc);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
+.gt-badge {
+	background: var(--verde-osc);
+	color: var(--dorado-cl);
+	border-radius: 20px;
+	padding: 2px 12px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+}
 
-        /* Tabla posiciones */
-        .tabla-pos {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.86rem;
-        }
-        .tabla-pos thead tr {
-            background: var(--verde-osc);
-            color: var(--blanco);
-        }
-        .tabla-pos thead th {
-            padding: 9px 12px;
-            text-align: center;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: none;
-        }
-        .tabla-pos thead th.col-equipo {
-            text-align: left;
-            min-width: 150px;
-        }
-        .tabla-pos tbody tr {
-            border-bottom: 1px solid var(--gris-borde);
-            transition: background 0.15s;
-        }
-        .tabla-pos tbody tr:hover { background: #f0f9f3; }
-        .tabla-pos tbody td {
-            padding: 10px 12px;
-            text-align: center;
-            vertical-align: middle;
-        }
-        .tabla-pos tbody td.col-equipo {
-            text-align: left;
-            font-weight: 600;
-        }
+.gt-breadcrumb {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 16px 32px 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.82rem;
+}
 
-        /* Posición número */
-        .pos-num {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-        .pos-1 { background: var(--dorado); color: var(--verde-osc); }
-        .pos-2 { background: #b0bec5; color: #1c2b1c; }
-        .pos-otro { background: var(--gris-borde); color: var(--texto-cl); }
+.gt-breadcrumb a {
+	color: var(--verde);
+	text-decoration: none;
+	font-weight: 600;
+}
 
-        /* Clasificado badge */
-        .clasificado-badge {
-            display: inline-block;
-            background: #e8f5e9;
-            color: var(--verde-osc);
-            border: 1px solid var(--verde);
-            border-radius: 20px;
-            padding: 2px 8px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            margin-left: 6px;
-            vertical-align: middle;
-        }
+.gt-breadcrumb a:hover {
+	text-decoration: underline;
+}
 
-        /* Pts destacado */
-        .pts-cell {
-            font-size: 1rem;
-            font-weight: 800;
-            color: var(--verde-osc);
-        }
+.gt-main {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 24px 32px 32px;
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
 
-        /* DG positivo/negativo */
-        .dg-pos { color: var(--verde); font-weight: 700; }
-        .dg-neg { color: var(--rojo);  font-weight: 700; }
-        .dg-neu { color: var(--texto-cl); font-weight: 600; }
+.gt-card {
+	background: var(--blanco);
+	border-radius: 12px;
+	box-shadow: var(--sombra);
+	border: 1px solid var(--gris-borde);
+}
 
-        /* Goleadores */
-        .gol-icon { color: var(--verde); font-size: 1rem; }
+.gt-card-header {
+	background: var(--verde);
+	color: var(--blanco);
+	padding: 14px 20px;
+	font-size: 0.82rem;
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border-radius: 12px 12px 0 0;
+}
 
-        .gt-footer {
-            text-align: center;
-            padding: 24px;
-            font-size: 0.78rem;
-            color: var(--texto-cl);
-            border-top: 1px solid var(--gris-borde);
-            margin-top: 20px;
-        }
+.gt-card-body {
+	padding: 22px;
+}
 
-        @media (max-width: 900px) {
-            .gt-main { padding: 16px; }
-            .gt-breadcrumb { padding: 12px 16px 0; }
-            .tabla-pos { font-size: 0.78rem; }
-            .tabla-pos thead th,
-            .tabla-pos tbody td { padding: 7px 6px; }
-        }
-    </style>
+.gt-aviso {
+	padding: 32px;
+	text-align: center;
+	color: var(--texto-cl);
+	font-size: 0.9rem;
+}
+
+.gt-aviso .aviso-icon {
+	font-size: 2.5rem;
+	margin-bottom: 12px;
+}
+
+.gt-aviso a {
+	color: var(--verde);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* Aviso partidos pendientes */
+.gt-pendiente {
+	background: #fff8e1;
+	border: 1.5px solid var(--dorado);
+	border-radius: 10px;
+	padding: 18px 24px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	font-size: 0.88rem;
+	color: #5d4037;
+	font-weight: 600;
+}
+
+.gt-pendiente .icon {
+	font-size: 1.5rem;
+}
+
+/* Grupo section */
+.grupo-section {
+	margin-bottom: 32px;
+}
+
+.grupo-section:last-child {
+	margin-bottom: 0;
+}
+
+.grupo-titulo {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.grupo-chip-grande {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--verde);
+	color: var(--blanco);
+	border-radius: 10px;
+	width: 44px;
+	height: 44px;
+	font-size: 1.1rem;
+	font-weight: 800;
+}
+
+.grupo-titulo h3 {
+	font-size: 1rem;
+	font-weight: 700;
+	color: var(--verde-osc);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+/* Tabla posiciones */
+.tabla-pos {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.86rem;
+}
+
+.tabla-pos thead tr {
+	background: var(--verde-osc);
+	color: var(--blanco);
+}
+
+.tabla-pos thead th {
+	padding: 9px 12px;
+	text-align: center;
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	border: none;
+}
+
+.tabla-pos thead th.col-equipo {
+	text-align: left;
+	min-width: 150px;
+}
+
+.tabla-pos tbody tr {
+	border-bottom: 1px solid var(--gris-borde);
+	transition: background 0.15s;
+}
+
+.tabla-pos tbody tr:hover {
+	background: #f0f9f3;
+}
+
+.tabla-pos tbody td {
+	padding: 10px 12px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.tabla-pos tbody td.col-equipo {
+	text-align: left;
+	font-weight: 600;
+}
+
+/* Posición número */
+.pos-num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	font-size: 0.78rem;
+	font-weight: 700;
+}
+
+.pos-1 {
+	background: var(--dorado);
+	color: var(--verde-osc);
+}
+
+.pos-2 {
+	background: #b0bec5;
+	color: #1c2b1c;
+}
+
+.pos-otro {
+	background: var(--gris-borde);
+	color: var(--texto-cl);
+}
+
+/* Clasificado badge */
+.clasificado-badge {
+	display: inline-block;
+	background: #e8f5e9;
+	color: var(--verde-osc);
+	border: 1px solid var(--verde);
+	border-radius: 20px;
+	padding: 2px 8px;
+	font-size: 0.7rem;
+	font-weight: 700;
+	margin-left: 6px;
+	vertical-align: middle;
+}
+
+/* Pts destacado */
+.pts-cell {
+	font-size: 1rem;
+	font-weight: 800;
+	color: var(--verde-osc);
+}
+
+/* DG positivo/negativo */
+.dg-pos {
+	color: var(--verde);
+	font-weight: 700;
+}
+
+.dg-neg {
+	color: var(--rojo);
+	font-weight: 700;
+}
+
+.dg-neu {
+	color: var(--texto-cl);
+	font-weight: 600;
+}
+
+/* Goleadores */
+.gol-icon {
+	color: var(--verde);
+	font-size: 1rem;
+}
+
+.gt-footer {
+	text-align: center;
+	padding: 24px;
+	font-size: 0.78rem;
+	color: var(--texto-cl);
+	border-top: 1px solid var(--gris-borde);
+	margin-top: 20px;
+}
+
+@media ( max-width : 900px) {
+	.gt-main {
+		padding: 16px;
+	}
+	.gt-breadcrumb {
+		padding: 12px 16px 0;
+	}
+	.tabla-pos {
+		font-size: 0.78rem;
+	}
+	.tabla-pos thead th, .tabla-pos tbody td {
+		padding: 7px 6px;
+	}
+}
+</style>
 </h:head>
 
 <h:body>
 
-    <div class="gt-header">
-        <div class="gt-header-inner">
-            <div class="gt-logo">⚽</div>
-            <div class="gt-title-block">
-                <h1>GoalTrack Champions</h1>
-                <span>Sistema de Gestión de Torneos de Fútbol</span>
-            </div>
-        </div>
-    </div>
+	<div class="gt-header">
+		<div class="gt-header-inner">
+			<div class="gt-logo">⚽</div>
+			<div class="gt-title-block">
+				<h1>GoalTrack Champions</h1>
+				<span>Sistema de Gestión de Torneos de Fútbol</span>
+			</div>
+		</div>
+	</div>
 
-    <div class="gt-activo-bar">
-        <div class="gt-activo-bar-inner">
-            <span>🏆 Torneo activo:</span>
-            <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
-                <span class="gt-activo-nombre">
-                    #{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio}
-                </span>
-                <span class="gt-badge">#{torneoBean.torneoActivo.estado}</span>
-            </h:panelGroup>
-            <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-                <span style="font-style:italic; font-weight:400;">Ninguno seleccionado</span>
-            </h:panelGroup>
-        </div>
-    </div>
+	<div class="gt-activo-bar">
+		<div class="gt-activo-bar-inner">
+			<span>🏆 Torneo activo:</span>
+			<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
+				<span class="gt-activo-nombre">
+					#{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio} </span>
+				<span class="gt-badge">#{torneoBean.torneoActivo.estado}</span>
+			</h:panelGroup>
+			<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+				<span style="font-style: italic; font-weight: 400;">Ninguno
+					seleccionado</span>
+			</h:panelGroup>
+		</div>
+	</div>
 
-    <div class="gt-breadcrumb">
-        <h:link outcome="index">🏠 Inicio</h:link>
-        <span>›</span>
-        <span style="font-weight:600; color:var(--verde);">🏅 Clasificados</span>
-    </div>
+	<div class="gt-breadcrumb">
+		<h:link outcome="index">🏠 Inicio</h:link>
+		<span>›</span> <span style="font-weight: 600; color: var(--verde);">🏅
+			Clasificados</span>
+	</div>
 
-    <div class="gt-main">
+	<div class="gt-main">
 
-        <!-- Sin torneo activo -->
-        <h:panelGroup rendered="#{torneoBean.torneoActivo == null}" layout="block">
-            <div class="gt-card">
-                <div class="gt-card-body">
-                    <div class="gt-aviso">
-                        <div class="aviso-icon">⚠️</div>
-                        <p>No hay ningún torneo activo seleccionado.</p>
-                        <br/>
-                        <h:link outcome="index">← Volver al inicio y seleccionar un torneo</h:link>
-                    </div>
-                </div>
-            </div>
-        </h:panelGroup>
+		<!-- Sin torneo activo -->
+		<h:panelGroup rendered="#{torneoBean.torneoActivo == null}"
+			layout="block">
+			<div class="gt-card">
+				<div class="gt-card-body">
+					<div class="gt-aviso">
+						<div class="aviso-icon">⚠️</div>
+						<p>No hay ningún torneo activo seleccionado.</p>
+						<br />
+						<h:link outcome="index">← Volver al inicio y seleccionar un torneo</h:link>
+					</div>
+				</div>
+			</div>
+		</h:panelGroup>
 
-        <h:panelGroup rendered="#{torneoBean.torneoActivo != null}" layout="block">
+		<h:panelGroup rendered="#{torneoBean.torneoActivo != null}"
+			layout="block">
 
-            <!-- Aviso si hay partidos pendientes -->
-            <h:panelGroup rendered="#{!clasificadoBean.posicionesDisponibles}" layout="block">
-                <div class="gt-pendiente">
-                    <span class="icon">⏳</span>
-                    <span>Aún hay partidos de grupos sin resultado. La tabla de posiciones
-                    se mostrará cuando todos los partidos tengan resultado registrado.</span>
-                </div>
-            </h:panelGroup>
+			<!-- Aviso si hay partidos pendientes -->
+			<h:panelGroup rendered="#{!clasificadoBean.posicionesDisponibles}"
+				layout="block">
+				<div class="gt-pendiente">
+					<span class="icon">⏳</span> <span>Aún hay partidos de grupos
+						sin resultado. La tabla de posiciones se mostrará cuando todos los
+						partidos tengan resultado registrado.</span>
+				</div>
+			</h:panelGroup>
 
-            <!-- Tabla de posiciones por grupo -->
-            <h:panelGroup rendered="#{clasificadoBean.posicionesDisponibles}" layout="block">
-                <div class="gt-card">
-                    <div class="gt-card-header">
-                        <span>📊</span> Tabla de posiciones — Fase de Grupos
-                    </div>
-                    <div class="gt-card-body">
+			<!-- Tabla de posiciones por grupo -->
+			<h:panelGroup rendered="#{clasificadoBean.posicionesDisponibles}"
+				layout="block">
+				<div class="gt-card">
+					<div class="gt-card-header">
+						<span>📊</span> Tabla de posiciones — Fase de Grupos
+					</div>
+					<div class="gt-card-body">
 
-                        <c:forEach items="#{clasificadoBean.tablaAgrupada}"
-                                   var="entrada">
-                            <div class="grupo-section">
-                                <div class="grupo-titulo">
-                                    <span class="grupo-chip-grande">#{entrada.key}</span>
-                                    <h3>Grupo #{entrada.key}</h3>
-                                </div>
+						<c:forEach items="#{clasificadoBean.tablaAgrupada}" var="entrada">
+							<div class="grupo-section">
+								<div class="grupo-titulo">
+									<span class="grupo-chip-grande">#{entrada.key}</span>
+									<h3>Grupo #{entrada.key}</h3>
+								</div>
 
-                                <table class="tabla-pos">
-                                    <thead>
-                                        <tr>
-                                            <th style="width:36px;">#</th>
-                                            <th class="col-equipo">Equipo</th>
-                                            <th title="Partidos jugados">PJ</th>
-                                            <th title="Ganados">G</th>
-                                            <th title="Empatados">E</th>
-                                            <th title="Perdidos">P</th>
-                                            <th title="Goles a favor">GF</th>
-                                            <th title="Goles en contra">GC</th>
-                                            <th title="Diferencia de goles">DG</th>
-                                            <th title="Puntos">Pts</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <c:forEach items="#{entrada.value}"
-                                                   var="fila"
-                                                   varStatus="status">
-                                            <tr>
-                                                <td>
-                                                    <span class="pos-num #{status.index == 0 ? 'pos-1' : status.index == 1 ? 'pos-2' : 'pos-otro'}">
-                                                        #{status.index + 1}
-                                                    </span>
-                                                </td>
-                                                <td class="col-equipo">
-                                                    #{fila.equipo}
-                                                    <h:panelGroup rendered="#{status.index lt 2}">
-                                                        <span class="clasificado-badge">✓ Clasifica</span>
-                                                    </h:panelGroup>
-                                                </td>
-                                                <td>#{fila.pj}</td>
-                                                <td>#{fila.g}</td>
-                                                <td>#{fila.e}</td>
-                                                <td>#{fila.p}</td>
-                                                <td>#{fila.gf}</td>
-                                                <td>#{fila.gc}</td>
-                                                <td>
-                                                    <span class="#{fila.dg gt 0 ? 'dg-pos' : fila.dg lt 0 ? 'dg-neg' : 'dg-neu'}">
-                                                        #{fila.dg gt 0 ? '+' : ''}#{fila.dg}
-                                                    </span>
-                                                </td>
-                                                <td class="pts-cell">#{fila.pts}</td>
-                                            </tr>
-                                        </c:forEach>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </c:forEach>
+								<table class="tabla-pos">
+									<thead>
+										<tr>
+											<th style="width: 36px;">#</th>
+											<th class="col-equipo">Equipo</th>
+											<th title="Partidos jugados">PJ</th>
+											<th title="Ganados">G</th>
+											<th title="Empatados">E</th>
+											<th title="Perdidos">P</th>
+											<th title="Goles a favor">GF</th>
+											<th title="Goles en contra">GC</th>
+											<th title="Diferencia de goles">DG</th>
+											<th title="Puntos">Pts</th>
+										</tr>
+									</thead>
+									<tbody>
+										<c:forEach items="#{entrada.value}" var="fila"
+											varStatus="status">
+											<tr>
+												<td><span
+													class="pos-num #{status.index == 0 ? 'pos-1' : status.index == 1 ? 'pos-2' : 'pos-otro'}">
+														#{status.index + 1} </span></td>
+												<td class="col-equipo">#{fila.equipo} <h:panelGroup
+														rendered="#{status.index lt 2}">
+														<span class="clasificado-badge">✓ Clasifica</span>
+													</h:panelGroup>
+												</td>
+												<td>#{fila.pj}</td>
+												<td>#{fila.g}</td>
+												<td>#{fila.e}</td>
+												<td>#{fila.p}</td>
+												<td>#{fila.gf}</td>
+												<td>#{fila.gc}</td>
+												<td><span
+													class="#{fila.dg gt 0 ? 'dg-pos' : fila.dg lt 0 ? 'dg-neg' : 'dg-neu'}">
+														#{fila.dg gt 0 ? '+' : ''}#{fila.dg} </span></td>
+												<td class="pts-cell">#{fila.pts}</td>
+											</tr>
+										</c:forEach>
+									</tbody>
+								</table>
+							</div>
+						</c:forEach>
 
-                    </div>
-                </div>
-            </h:panelGroup>
+					</div>
+				</div>
+			</h:panelGroup>
 
-            <!-- Siempre visible: tabla de goleadores -->
-            <div class="gt-card">
-                <div class="gt-card-header">
-                    <span>⚽</span> Goleadores del torneo
-                </div>
-                <div class="gt-card-body" style="padding:0;">
-                    <h:form>
-                        <p:dataTable value="#{estadisticaBean.disciplina}"
-                                     var="d"
-                                     emptyMessage="Sin goles registrados aún.">
-                            <p:column headerText="#" style="width:50px; text-align:center;">
-                                <h:outputText value="#{estadisticaBean.disciplina.indexOf(d) + 1}" />
-                            </p:column>
-                            <p:column headerText="Jugador">
-                                <h:outputText value="#{d.nombreJugador}" style="font-weight:600;" />
-                            </p:column>
-                        </p:dataTable>
-                    </h:form>
-                </div>
-            </div>
+			<!-- Goleadores siempre visible -->
+			<div class="gt-card">
+				<div class="gt-card-header">
+					<span>⚽</span> Goleadores del torneo
+				</div>
+				<div class="gt-card-body" style="padding: 0;">
+					<h:form>
+						<p:dataTable value="#{estadisticaBean.goleadores}" var="g"
+							rowIndexVar="rowIndex" emptyMessage="Sin goles registrados aún.">
+							<p:column headerText="#" style="width:50px; text-align:center;">
+								<h:outputText value="#{rowIndex + 1}" />
+							</p:column>
+							<p:column headerText="Jugador">
+								<h:outputText value="#{g.nombreCompleto}"
+									style="font-weight:600;" />
+							</p:column>
+							<p:column headerText="Equipo">
+								<h:outputText value="#{g.equipo}" />
+							</p:column>
+							<p:column headerText="Goles"
+								style="width:80px; text-align:center;">
+								<span
+									style="background: var(--verde-osc); color: var(--dorado-cl); border-radius: 6px; padding: 2px 10px; font-weight: 700;">
+									#{g.goles} </span>
+							</p:column>
+						</p:dataTable>
+					</h:form>
+				</div>
+			</div>
 
-            <!-- Tabla disciplina -->
-            <div class="gt-card">
-                <div class="gt-card-header" style="background:#7b1fa2;">
-                    <span>🟨</span> Disciplina del torneo
-                </div>
-                <div class="gt-card-body" style="padding:0;">
-                    <h:form>
-                        <p:dataTable value="#{estadisticaBean.disciplina}"
-                                     var="d"
-                                     emptyMessage="Sin tarjetas registradas aún.">
+			<!-- Disciplina -->
+			<div class="gt-card">
+				<div class="gt-card-header" style="background: #7b1fa2;">
+					<span>🟨</span> Disciplina del torneo
+				</div>
+				<div class="gt-card-body" style="padding: 0;">
+					<h:form>
+						<p:dataTable value="#{estadisticaBean.disciplinaFiltrada}" var="d"
+							emptyMessage="Sin tarjetas registradas aún.">
+							<p:column headerText="Jugador">
+								<h:outputText value="#{d.nombreJugador}"
+									style="font-weight:600;" />
+							</p:column>
+							<p:column headerText="Equipo">
+								<h:outputText value="#{d.nombreEquipo}" />
+							</p:column>
+							<p:column headerText="Tipo"
+								style="width:100px; text-align:center;">
+								<h:panelGroup rendered="#{d.tipo == 'Amarilla'}">
+									<span
+										style="background: #f9a825; color: #1c2b1c; border-radius: 4px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700;">
+										Amarilla </span>
+								</h:panelGroup>
+								<h:panelGroup rendered="#{d.tipo == 'Roja'}">
+									<span
+										style="background: #c0392b; color: #fff; border-radius: 4px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700;">
+										Roja </span>
+								</h:panelGroup>
+							</p:column>
+							<p:column headerText="Minuto"
+								style="width:80px; text-align:center;">
+								<span
+									style="background: var(--verde-osc); color: var(--dorado-cl); border-radius: 6px; padding: 2px 10px; font-size: 0.82rem; font-weight: 700;">
+									#{d.minuto}' </span>
+							</p:column>
+						</p:dataTable>
+					</h:form>
+				</div>
+			</div>
 
-                            <p:column headerText="Jugador">
-                                <h:outputText value="#{d.nombreJugador}" style="font-weight:600;" />
-                            </p:column>
+			<div class="gt-card">
+				<div class="gt-card-header" style="background: #2e7d32;">
+					<span>⚽</span> Equipos más goleadores
+				</div>
+				<div class="gt-card-body" style="padding: 0;">
+					<h:form>
+						<p:dataTable value="#{estadisticaBean.equiposMasGoleadores}"
+							var="fila" rowIndexVar="i" emptyMessage="Sin datos aún.">
+							<p:column headerText="#" style="width:50px; text-align:center;">
+								<h:outputText value="#{i + 1}" />
+							</p:column>
+							<p:column headerText="Equipo">
+								<h:outputText value="#{fila[0]}" style="font-weight:600;" />
+							</p:column>
+							<p:column headerText="Goles"
+								style="width:80px; text-align:center;">
+								<span
+									style="background: #2e7d32; color: #fff; border-radius: 6px; padding: 2px 10px; font-weight: 700;">
+									#{fila[1]} </span>
+							</p:column>
+						</p:dataTable>
+					</h:form>
+				</div>
+			</div>
 
-                            <p:column headerText="Tipo" style="width:100px; text-align:center;">
-                                <h:panelGroup rendered="#{d.tipo == 'Amarilla'}">
-                                    <span style="background:#f9a825; color:#1c2b1c; border-radius:4px;
-                                                 padding:2px 10px; font-size:0.78rem; font-weight:700;">
-                                        Amarilla
-                                    </span>
-                                </h:panelGroup>
-                                <h:panelGroup rendered="#{d.tipo == 'Roja'}">
-                                    <span style="background:#c0392b; color:#fff; border-radius:4px;
-                                                 padding:2px 10px; font-size:0.78rem; font-weight:700;">
-                                        Roja
-                                    </span>
-                                </h:panelGroup>
-                            </p:column>
+			<div class="gt-card">
+				<div class="gt-card-header" style="background: #1565c0;">
+					<span>🛡️</span> Equipos menos goleados
+				</div>
+				<div class="gt-card-body" style="padding: 0;">
+					<h:form>
+						<p:dataTable value="#{estadisticaBean.equiposMenosGoleados}"
+							var="fila" rowIndexVar="i" emptyMessage="Sin datos aún.">
+							<p:column headerText="#" style="width:50px; text-align:center;">
+								<h:outputText value="#{i + 1}" />
+							</p:column>
+							<p:column headerText="Equipo">
+								<h:outputText value="#{fila[0]}" style="font-weight:600;" />
+							</p:column>
+							<p:column headerText="Goles recibidos"
+								style="width:120px; text-align:center;">
+								<span
+									style="background: #1565c0; color: #fff; border-radius: 6px; padding: 2px 10px; font-weight: 700;">
+									#{fila[1]} </span>
+							</p:column>
+						</p:dataTable>
+					</h:form>
+				</div>
+			</div>
 
-                            <p:column headerText="Minuto" style="width:80px; text-align:center;">
-                                <span style="background:var(--verde-osc); color:var(--dorado-cl);
-                                             border-radius:6px; padding:2px 10px;
-                                             font-size:0.82rem; font-weight:700;">
-                                    #{d.minuto}'
-                                </span>
-                            </p:column>
+			<div class="gt-card">
+				<div class="gt-card-header" style="background: #e65100;">
+					<span>🔥</span> Partidos con más goles
+				</div>
+				<div class="gt-card-body" style="padding: 0;">
+					<h:form>
+						<p:dataTable value="#{estadisticaBean.partidosConMasGoles}"
+							var="fila" rowIndexVar="i" emptyMessage="Sin datos aún.">
+							<p:column headerText="#" style="width:50px; text-align:center;">
+								<h:outputText value="#{i + 1}" />
+							</p:column>
+							<p:column headerText="Local">
+								<h:outputText value="#{fila[0]}" style="font-weight:600;" />
+							</p:column>
+							<p:column headerText="Resultado"
+								style="width:100px; text-align:center;">
+								<span
+									style="background: #145f2d; color: #e8c96a; border-radius: 8px; padding: 3px 14px; font-weight: 700;">
+									#{fila[2]} — #{fila[3]} </span>
+							</p:column>
+							<p:column headerText="Visitante">
+								<h:outputText value="#{fila[1]}" style="font-weight:600;" />
+							</p:column>
+							<p:column headerText="Total"
+								style="width:80px; text-align:center;">
+								<span
+									style="background: #e65100; color: #fff; border-radius: 6px; padding: 2px 10px; font-weight: 700;">
+									#{fila[4]} </span>
+							</p:column>
+						</p:dataTable>
+					</h:form>
+				</div>
+			</div>
 
-                        </p:dataTable>
-                    </h:form>
-                </div>
-            </div>
 
-        </h:panelGroup>
+			<div class="gt-card">
+				<div class="gt-card-header"
+					style="background: #f9a825; color: #1c2b1c;">
+					<span>🟨</span> Más tarjetas amarillas
+				</div>
+				<div class="gt-card-body" style="padding: 0;">
+					<h:form>
+						<p:dataTable value="#{estadisticaBean.masAmarillas}" var="fila"
+							rowIndexVar="i" emptyMessage="Sin datos aún.">
+							<p:column headerText="#" style="width:50px; text-align:center;">
+								<h:outputText value="#{i + 1}" />
+							</p:column>
+							<p:column headerText="Jugador">
+								<h:outputText value="#{fila[0]}" style="font-weight:600;" />
+							</p:column>
+							<p:column headerText="Equipo">
+								<h:outputText value="#{fila[1]}" />
+							</p:column>
+							<p:column headerText="Amarillas"
+								style="width:90px; text-align:center;">
+								<span
+									style="background: #f9a825; color: #1c2b1c; border-radius: 6px; padding: 2px 10px; font-weight: 700;">
+									#{fila[2]} </span>
+							</p:column>
+						</p:dataTable>
+					</h:form>
+				</div>
+			</div>
 
-    </div>
 
-    <div class="gt-footer">
-        GoalTrack Champions · Universidad Distrital FJSC · Bases de Datos Avanzada 2026 ·
-        Pedro David Suárez Rincón &amp; Erick Mauricio Farfán Díaz
-    </div>
+			<div class="gt-card">
+				<div class="gt-card-header" style="background: #c0392b;">
+					<span>🟥</span> Más tarjetas rojas
+				</div>
+				<div class="gt-card-body" style="padding: 0;">
+					<h:form>
+						<p:dataTable value="#{estadisticaBean.masRojas}" var="fila"
+							rowIndexVar="i" emptyMessage="Sin datos aún.">
+							<p:column headerText="#" style="width:50px; text-align:center;">
+								<h:outputText value="#{i + 1}" />
+							</p:column>
+							<p:column headerText="Jugador">
+								<h:outputText value="#{fila[0]}" style="font-weight:600;" />
+							</p:column>
+							<p:column headerText="Equipo">
+								<h:outputText value="#{fila[1]}" />
+							</p:column>
+							<p:column headerText="Rojas"
+								style="width:80px; text-align:center;">
+								<span
+									style="background: #c0392b; color: #fff; border-radius: 6px; padding: 2px 10px; font-weight: 700;">
+									#{fila[2]} </span>
+							</p:column>
+						</p:dataTable>
+					</h:form>
+				</div>
+			</div>
+
+
+
+
+		</h:panelGroup>
+
+	</div>
+
+	<div class="gt-footer">GoalTrack Champions · Universidad
+		Distrital FJSC · Bases de Datos Avanzada 2026 · Pedro David Suárez
+		Rincón &amp; Erick Mauricio Farfán Díaz</div>
 
 </h:body>
 </html>

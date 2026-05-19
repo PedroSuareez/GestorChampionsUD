@@ -80,6 +80,18 @@ public class EstadisticaBean implements Serializable {
 	    );
 	}
 	
+	public List<model.Goleador> getGoleadores() {
+	    if (torneoBean.getTorneoActivo() == null) return List.of();
+	    return golService.rankingGoleadoresPorTorneo(
+	        torneoBean.getTorneoActivo().getId());
+	}
+
+	public List<Tarjeta> getDisciplinaFiltrada() {
+	    if (torneoBean.getTorneoActivo() == null) return List.of();
+	    return tarjetaService.disciplinaPorTorneoFiltrada(
+	        torneoBean.getTorneoActivo().getId());
+	}
+	
 	public List<Gol> getGolesDelPartido() {
 	    if (idPartido <= 0) return List.of();
 	    return golService.listarPorPartido(idPartido);
@@ -89,6 +101,32 @@ public class EstadisticaBean implements Serializable {
 	    if (idPartido <= 0) return List.of();
 	    return tarjetaService.listarPorPartido(idPartido);
 	}
+	
+	public List<Object[]> getEquiposMasGoleadores() {
+	    if (torneoBean.getTorneoActivo() == null) return List.of();
+	    return golService.equiposMasGoleadores(torneoBean.getTorneoActivo().getId());
+	}
+	
+	public List<Object[]> getEquiposMenosGoleados() {
+	    if (torneoBean.getTorneoActivo() == null) return List.of();
+	    return golService.equiposMenosGoleados(torneoBean.getTorneoActivo().getId());
+	}
+	
+	public List<Object[]> getPartidosConMasGoles() {
+	    if (torneoBean.getTorneoActivo() == null) return List.of();
+	    return partidoService.partidosConMasGoles(torneoBean.getTorneoActivo().getId());
+	}
+	
+	public List<Object[]> getMasAmarillas() {
+	    if (torneoBean.getTorneoActivo() == null) return List.of();
+	    return tarjetaService.masAmarillas(torneoBean.getTorneoActivo().getId());
+	}
+	
+	public List<Object[]> getMasRojas() {
+	    if (torneoBean.getTorneoActivo() == null) return List.of();
+	    return tarjetaService.masRojas(torneoBean.getTorneoActivo().getId());
+	}
+	
 
 	// ── Getters y Setters ─────────────────────────────────────
 	public int getIdPartido() {

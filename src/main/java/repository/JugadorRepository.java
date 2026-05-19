@@ -32,10 +32,12 @@ public class JugadorRepository {
     // Regla 5: solo aparecen jugadores de los equipos participantes
     public List<Jugador> listarPorPartido(int idEquipoLocal, int idEquipoVisitante) {
         List<Jugador> lista = new ArrayList<>();
-        String sql = "SELECT id, nombre, apellido, numero_camiseta, posicion, id_equipo, activo "
-                   + "FROM Jugador "
-                   + "WHERE (id_equipo = ? OR id_equipo = ?) AND activo = 1 "
-                   + "ORDER BY id_equipo, numero_camiseta";
+        String sql = "SELECT j.id, j.nombre, j.apellido, j.numero_camiseta, j.posicion, j.id_equipo, j.activo, "
+                   + "       e.nombre AS nombre_equipo " // ← NUEVO
+                   + "FROM Jugador j "
+                   + "JOIN Equipo e ON j.id_equipo = e.id " // ← NUEVO
+                   + "WHERE (j.id_equipo = ? OR j.id_equipo = ?) AND j.activo = 1 "
+                   + "ORDER BY j.id_equipo, j.numero_camiseta";
 
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -90,20 +92,24 @@ public class JugadorRepository {
 
     // ── Mapear ResultSet → Jugador ────────────────────────────
     private Jugador mapear(ResultSet rs) throws SQLException {
-        return new Jugador(
-            rs.getInt    ("id"),
-            rs.getString ("nombre"),
-            rs.getString ("apellido"),
-            rs.getInt    ("numero_camiseta"),
-            rs.getString ("posicion"),
-            rs.getInt    ("id_equipo"),
-            rs.getBoolean("activo")
-        );
+        Jugador j = new Jugador();
+        j.setId            (rs.getInt    ("id"));
+        j.setNombre        (rs.getString ("nombre"));
+        j.setApellido      (rs.getString ("apellido"));
+        j.setNumeroCamiseta(rs.getInt    ("numero_camiseta"));
+        j.setPosicion      (rs.getString ("posicion"));
+        j.setIdEquipo      (rs.getInt    ("id_equipo"));
+        j.setActivo        (rs.getBoolean("activo"));
+        try { 
+            j.setNombreEquipo(rs.getString("nombre_equipo")); 
+        } catch (SQLException ignored) {}
+        return j;
     }
     
     public Jugador buscarPorId(int id) {
-        String sql = "SELECT id, nombre, apellido, numero_camiseta, posicion, id_equipo, activo "
-                   + "FROM Jugador WHERE id = ?";
+        String sql = "SELECT j.id, j.nombre, j.apellido, j.numero_camiseta, "
+                   + "       j.posicion, j.id_equipo, j.activo "
+                   + "FROM Jugador j WHERE j.id = ?";
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);

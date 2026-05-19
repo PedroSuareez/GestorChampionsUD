@@ -31,9 +31,9 @@ public class JugadorBean implements Serializable {
 
 	// ── Listar jugadores del equipo seleccionado ──────────────
 	public List<Jugador> getJugadoresPorEquipo() {
-		if (idEquipo <= 0)
-			return List.of();
-		return jugadorService.listarPorEquipo(idEquipo);
+	    int id = idEquipoFiltro > 0 ? idEquipoFiltro : idEquipo;
+	    if (id <= 0) return List.of();
+	    return jugadorService.listarPorEquipo(id);
 	}
 
 	// ── Equipos disponibles para el formulario ────────────────
@@ -61,6 +61,13 @@ public class JugadorBean implements Serializable {
 		if (mensaje == null)
 			mensaje = "Jugador desactivado.";
 	}
+	
+	private int idEquipoFiltro;
+
+	public int getIdEquipoFiltro() { return idEquipoFiltro; }
+	public void setIdEquipoFiltro(int v) { this.idEquipoFiltro = v; }
+
+
 
 	// ── Getters y Setters ─────────────────────────────────────
 	public String getNombre() {

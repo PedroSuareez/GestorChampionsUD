@@ -13,11 +13,13 @@ public class TarjetaRepository {
     public List<Tarjeta> listarPorPartido(int idPartido) {
         List<Tarjeta> lista = new ArrayList<>();
         String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.tipo, t.minuto, "
-                   + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador "
-                   + "FROM Tarjeta t "
-                   + "JOIN Jugador j ON t.id_jugador = j.id "
-                   + "WHERE t.id_partido = ? "
-                   + "ORDER BY t.minuto";
+                + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador, "
+                + "       e.nombre AS nombre_equipo " // ← NUEVO
+                + "FROM Tarjeta t "
+                + "JOIN Jugador j ON t.id_jugador = j.id "
+                + "JOIN Equipo e ON j.id_equipo = e.id " // ← NUEVO
+                + "WHERE t.id_partido = ? "
+                + "ORDER BY t.minuto";
 
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -86,6 +88,78 @@ public class TarjetaRepository {
         t.setTipo         (rs.getString("tipo"));
         t.setMinuto       (rs.getInt   ("minuto"));
         t.setNombreJugador(rs.getString("nombre_jugador"));
+        t.setNombreEquipo(rs.getString("nombre_equipo")); // ← NUEVO
         return t;
+    }
+    
+    public List<Tarjeta> disciplinaPorTorneoFiltrada(int idTorneo) {
+        List<Tarjeta> lista = new ArrayList<>();
+        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.tipo, t.minuto, "
+                   + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador, "
+                   + "       e.nombre AS nombre_equipo "
+                   + "FROM Tarjeta t "
+                   + "JOIN Jugador j ON t.id_jugador = j.id "
+                   + "JOIN Equipo e ON j.id_equipo = e.id "
+                   + "JOIN Grupo g ON e.id_grupo = g.id "
+                   + "JOIN Partido p ON t.id_partido = p.id "
+                   + "WHERE g.id_torneo = ? "
+                   + "ORDER BY t.tipo DESC, j.apellido ASC";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lista.add(mapear(rs));
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return lista;
+    }
+    
+    
+    
+    public List<Object[]> masAmarillas(int idTorneo) {
+        List<Object[]> lista = new ArrayList<>();
+        String sql = "SELECT CONCAT(j.nombre, ' ', j.apellido), e.nombre, COUNT(*) AS total "
+                   + "FROM Tarjeta t "
+                   + "JOIN Jugador j ON t.id_jugador = j.id "
+                   + "JOIN Equipo e ON j.id_equipo = e.id "
+                   + "JOIN Grupo g ON e.id_grupo = g.id "
+                   + "JOIN Partido p ON t.id_partido = p.id "
+                   + "WHERE g.id_torneo = ? AND t.tipo = 'Amarilla' "
+                   + "GROUP BY j.id, j.nombre, j.apellido, e.nombre "
+                   + "ORDER BY total DESC "
+                   + "LIMIT 5";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next())
+                    lista.add(new Object[]{rs.getString(1), rs.getString(2), rs.getInt(3)});
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return lista;
+    }
+    
+    
+    public List<Object[]> masRojas(int idTorneo) {
+        List<Object[]> lista = new ArrayList<>();
+        String sql = "SELECT CONCAT(j.nombre, ' ', j.apellido), e.nombre, COUNT(*) AS total "
+                   + "FROM Tarjeta t "
+                   + "JOIN Jugador j ON t.id_jugador = j.id "
+                   + "JOIN Equipo e ON j.id_equipo = e.id "
+                   + "JOIN Grupo g ON e.id_grupo = g.id "
+                   + "JOIN Partido p ON t.id_partido = p.id "
+                   + "WHERE g.id_torneo = ? AND t.tipo = 'Roja' "
+                   + "GROUP BY j.id, j.nombre, j.apellido, e.nombre "
+                   + "ORDER BY total DESC "
+                   + "LIMIT 5";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next())
+                    lista.add(new Object[]{rs.getString(1), rs.getString(2), rs.getInt(3)});
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return lista;
     }
 }

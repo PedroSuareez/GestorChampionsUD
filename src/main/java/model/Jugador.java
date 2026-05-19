@@ -8,6 +8,7 @@ public class Jugador {
 	private String posicion;
 	private int idEquipo;
 	private boolean activo;
+	private String nombreEquipo; // ← NUEVO: nombre del equipo para mostrar en selects
 
 	public Jugador() {
 	}
@@ -82,4 +83,12 @@ public class Jugador {
 	public String getNombreCompleto() {
 		return nombre + " " + apellido;
 	}
+
+	public String getNombreEquipo() {
+		return nombreEquipo;
+	} // ← NUEVO
+
+	public void setNombreEquipo(String n) {
+		this.nombreEquipo = n;
+	} // ← NUEVO
 }

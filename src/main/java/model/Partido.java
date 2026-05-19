@@ -15,6 +15,8 @@ public class Partido {
 	// Auxiliares para mostrar en pantalla
 	private String nombreEquipoLocal;
 	private String nombreEquipoVisitante;
+	private String nombreGrupoLocal;
+	private String nombreGrupoVisitante;
 
 	public Partido() {
 	}
@@ -102,9 +104,26 @@ public class Partido {
 	public boolean tieneResultado() {
 		return golesLocal != null && golesVisitante != null;
 	}
-	
+
 	// En model/Partido.java
 	public boolean isTieneResultado() {
-	    return golesLocal != null && golesVisitante != null;
+		return golesLocal != null && golesVisitante != null;
 	}
+
+	public String getNombreGrupoLocal() {
+		return nombreGrupoLocal;
+	}
+
+	public void setNombreGrupoLocal(String nombreGrupoLocal) {
+		this.nombreGrupoLocal = nombreGrupoLocal;
+	}
+
+	public String getNombreGrupoVisitante() {
+		return nombreGrupoVisitante;
+	}
+
+	public void setNombreGrupoVisitante(String nombreGrupoVisitante) {
+		this.nombreGrupoVisitante = nombreGrupoVisitante;
+	}
+
 }

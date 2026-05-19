@@ -5,7 +5,10 @@ public class Torneo {
 	private String nombre;
 	private int anio;
 	private String estado;
+	private Integer cantidadEquiposPorGrupo;
+	private String formatoEliminatoria;
 
+	
 	public Torneo() {
 	}
 
@@ -52,4 +55,19 @@ public class Torneo {
 	public String toString() {
 		return nombre + " (" + anio + ")";
 	}
+	public Integer getCantidadEquiposPorGrupo() {
+	    return cantidadEquiposPorGrupo;
+	}
+
+	public void setCantidadEquiposPorGrupo(Integer cantidadEquiposPorGrupo) {
+	    this.cantidadEquiposPorGrupo = cantidadEquiposPorGrupo;
+	}
+	public String getFormatoEliminatoria() {
+	    return formatoEliminatoria;
+	}
+
+	public void setFormatoEliminatoria(String f) {
+	    this.formatoEliminatoria = f;
+	}
+	
 }

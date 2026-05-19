@@ -9,11 +9,9 @@ import java.util.List;
 
 public class TorneoRepository {
 
-    // ── Listar todos los torneos ──────────────────────────────
     public List<Torneo> listarTodos() {
         List<Torneo> lista = new ArrayList<>();
-        String sql = "SELECT id, nombre, anio, estado FROM Torneo ORDER BY anio DESC";
-
+        String sql = "SELECT id, nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria FROM Torneo ORDER BY anio DESC";
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -27,9 +25,8 @@ public class TorneoRepository {
         return lista;
     }
 
-    // ── Buscar por ID ─────────────────────────────────────────
     public Torneo buscarPorId(int id) {
-        String sql = "SELECT id, nombre, anio, estado FROM Torneo WHERE id = ?";
+    	String sql = "SELECT id, nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria FROM Torneo WHERE id = ?";
 
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -44,16 +41,17 @@ public class TorneoRepository {
         return null;
     }
 
-    // ── Insertar ──────────────────────────────────────────────
     public boolean insertar(Torneo t) {
-        String sql = "INSERT INTO Torneo (nombre, anio, estado) VALUES (?, ?, ?)";
+    	String sql = "INSERT INTO Torneo (nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, t.getNombre());
-            ps.setInt   (2, t.getAnio());
+            ps.setInt(2, t.getAnio());
             ps.setString(3, t.getEstado());
+            ps.setObject(4, t.getCantidadEquiposPorGrupo());
+            ps.setString(5, t.getFormatoEliminatoria() != null ? t.getFormatoEliminatoria() : "CLASICO");
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
@@ -62,7 +60,6 @@ public class TorneoRepository {
         }
     }
 
-    // ── Cambiar estado (Activo ↔ Finalizado) ──────────────────
     public boolean cambiarEstado(int id, String nuevoEstado) {
         String sql = "UPDATE Torneo SET estado = ? WHERE id = ?";
 
@@ -70,7 +67,7 @@ public class TorneoRepository {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, nuevoEstado);
-            ps.setInt   (2, id);
+            ps.setInt(2, id);
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
@@ -79,13 +76,27 @@ public class TorneoRepository {
         }
     }
 
-    // ── Mapear ResultSet → Torneo ─────────────────────────────
     private Torneo mapear(ResultSet rs) throws SQLException {
-        return new Torneo(
-            rs.getInt   ("id"),
+        Torneo t = new Torneo(
+            rs.getInt("id"),
             rs.getString("nombre"),
-            rs.getInt   ("anio"),
+            rs.getInt("anio"),
             rs.getString("estado")
         );
+        t.setCantidadEquiposPorGrupo((Integer) rs.getObject("cantidad_equipos_por_grupo"));
+        t.setFormatoEliminatoria(rs.getString("formato_eliminatoria"));
+        return t;
+    }
+    public boolean actualizarFormato(int id, String formato) {
+        String sql = "UPDATE Torneo SET formato_eliminatoria = ? WHERE id = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, formato);
+            ps.setInt(2, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 }

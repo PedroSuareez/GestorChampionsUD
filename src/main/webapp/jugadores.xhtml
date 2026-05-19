@@ -545,6 +545,24 @@ body {
 			</div>
 			<div class="gt-card-body" style="padding: 0;">
 				<h:panelGroup id="panelTabla" layout="block">
+					<div
+						style="padding: 16px; border-bottom: 1px solid var(--gris-borde); background: #f0f9f3;">
+						<h:form id="formFiltro">
+							<div style="display: flex; align-items: center; gap: 12px;">
+								<label
+									style="font-size: 0.78rem; font-weight: 700; color: var(--verde-osc); text-transform: uppercase; white-space: nowrap;">
+									Ver equipo: </label>
+								<p:selectOneMenu value="#{jugadorBean.idEquipoFiltro}"
+									style="flex:1;" rendered="#{torneoBean.torneoActivo != null}">
+									<f:selectItem itemLabel="— Seleccione un equipo —"
+										itemValue="0" noSelectionOption="true" />
+									<f:selectItems value="#{jugadorBean.equipos}" var="equipo"
+										itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
+									<p:ajax update="panelTabla" />
+								</p:selectOneMenu>
+							</div>
+						</h:form>
+					</div>
 					<div class="gt-table-wrap">
 						<h:form id="formJugadores">
 							<p:dataTable value="#{jugadorBean.jugadoresPorEquipo}" var="j"

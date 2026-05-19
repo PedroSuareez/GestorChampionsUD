@@ -379,7 +379,6 @@ body {
 		<!-- ── Columna izquierda: Crear torneo + Navegación ── -->
 		<div>
 
-			<!-- Formulario crear torneo -->
 			<div class="gt-card" style="margin-bottom: 24px;">
 				<div class="gt-card-header">
 					<span class="icon">➕</span> Crear nuevo torneo
@@ -401,6 +400,34 @@ body {
 								placeholder="Ej: 2026" required="true"
 								requiredMessage="El año es obligatorio." />
 							<p:message for="anio" />
+						</div>
+
+						<div class="gt-field">
+							<label for="cantGrupo">Equipos por grupo</label>
+							<p:inputNumber id="cantGrupo"
+								value="#{torneoBean.cantidadEquiposPorGrupo}" required="true"
+								requiredMessage="La cantidad de equipos por grupo es obligatoria."
+								decimalPlaces="0" minValue="2" />
+							<p:message for="cantGrupo" />
+						</div>
+						<div class="gt-field">
+							<label for="formato">Formato de eliminatoria</label>
+							<p:selectOneMenu id="formato"
+								value="#{torneoBean.formatoEliminatoria}" style="width:100%;">
+								<f:selectItem itemLabel="— Seleccione —" itemValue=""
+									noSelectionOption="true" />
+								<f:selectItem
+									itemLabel="Clásico (1°A vs 2°E, cruces entre mitades)"
+									itemValue="CLASICO" />
+								<f:selectItem
+									itemLabel="Directo (1°A vs 2°B, pares consecutivos)"
+									itemValue="DIRECTO" />
+								<f:selectItem itemLabel="Aleatorio (sorteo aleatorio de cruces)"
+									itemValue="ALEATORIO" />
+								<f:selectItem itemLabel="Por ranking (mejor 1° vs peor 2°)"
+									itemValue="RANKING" />
+							</p:selectOneMenu>
+							<p:message for="formato" />
 						</div>
 
 						<div class="btn-crear">
@@ -473,19 +500,24 @@ body {
 								<h:outputText value="#{t.nombre}" style="font-weight:600;" />
 							</p:column>
 
-							<p:column headerText="Año" style="width:70px; text-align:center;">
+							<p:column headerText="Año" style="width:60px; text-align:center;">
 								<h:outputText value="#{t.anio}" />
 							</p:column>
 
 							<p:column headerText="Estado"
-								style="width:110px; text-align:center;">
+								style="width:90px; text-align:center;">
 								<span
 									class="gt-badge #{t.estado == 'Finalizado' ? 'finalizado' : ''}">
 									#{t.estado} </span>
 							</p:column>
 
+							<p:column headerText="Formato"
+								style="width:90px; text-align:center;">
+								<h:outputText value="#{t.formatoEliminatoria}" />
+							</p:column>
+
 							<p:column headerText="Seleccionar"
-								style="width:110px; text-align:center;">
+								style="width:100px; text-align:center;">
 								<div class="btn-seleccionar">
 									<p:commandButton value="Activar" icon="pi pi-check"
 										action="#{torneoBean.seleccionar(t)}" update="@all"
@@ -494,7 +526,7 @@ body {
 							</p:column>
 
 							<p:column headerText="Finalizar"
-								style="width:110px; text-align:center;">
+								style="width:100px; text-align:center;">
 								<div class="btn-finalizar">
 									<p:commandButton value="Finalizar" icon="pi pi-times"
 										action="#{torneoBean.finalizar(t.id)}"

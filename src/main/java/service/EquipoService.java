@@ -28,17 +28,22 @@ public class EquipoService {
 
     // ── Crear equipo (Regla 2, Regla 15) ─────────────────────
  // EquipoService.java → método crear()
-    public String crear(String nombre, String ciudad, int idGrupo, int idTorneo) {
+    public String crear(String nombre, String ciudad, int idGrupo, int idTorneo, int maxPorGrupo) {
         if (nombre == null || nombre.trim().isEmpty())
             return "El nombre del equipo es obligatorio.";
         if (ciudad == null || ciudad.trim().isEmpty())
             return "La ciudad es obligatoria.";
         if (idGrupo <= 0)
             return "Debe seleccionar un grupo válido.";
+        if (maxPorGrupo <= 0)
+            return "La cantidad máxima por grupo no es válida.";
 
-        // ← Validación nueva: mismo nombre en cualquier grupo del torneo
         if (equipoRepo.existeEnTorneo(nombre.trim(), idTorneo))
             return "Ya existe un equipo con ese nombre en este torneo.";
+
+        int total = grupoRepo.contarEquiposPorGrupo(idGrupo);
+        if (total >= maxPorGrupo)
+            return "Ese grupo ya está lleno.";
 
         Equipo e = new Equipo(0, nombre.trim(), ciudad.trim(), idGrupo, true);
         boolean ok = equipoRepo.insertar(e);
