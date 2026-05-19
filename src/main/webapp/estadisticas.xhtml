@@ -9,665 +9,375 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GoalTrack Champions — Estadísticas</title>
-
+    <h:outputStylesheet library="css" name="estilo.css" />
     <style>
-        :root {
-            --verde:      #1a7f3c;
-            --verde-osc:  #145f2d;
-            --dorado:     #c9a84c;
-            --dorado-cl:  #e8c96a;
-            --gris-fondo: #f4f6f4;
-            --gris-borde: #d0d8d0;
-            --texto:      #1c2b1c;
-            --texto-cl:   #4a5e4a;
-            --blanco:     #ffffff;
-            --rojo:       #c0392b;
-            --amarillo:   #f9a825;
-            --sombra:     0 2px 12px rgba(26,127,60,0.10);
+        .ui-datatable tbody tr,
+        .ui-datatable tbody tr.ui-datatable-even,
+        .ui-datatable tbody tr.ui-datatable-odd { background: #111920 !important; }
+
+        .ui-datatable tbody tr td,
+        .ui-datatable tbody tr.ui-datatable-even td,
+        .ui-datatable tbody tr.ui-datatable-odd td {
+            background: #111920 !important;
+            color: #e2e8f0 !important;
+            border-color: #1a2535 !important;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            background: var(--gris-fondo);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--texto);
-            min-height: 100vh;
-        }
-
-        .gt-header {
-            background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde) 60%, #2e9d50 100%);
-            padding: 0;
-            border-bottom: 4px solid var(--dorado);
-        }
-        .gt-header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px 32px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        .gt-logo {
-            width: 60px; height: 60px;
-            background: var(--dorado);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            flex-shrink: 0;
-            box-shadow: 0 0 0 4px rgba(201,168,76,0.3);
-        }
-        .gt-title-block h1 {
-            color: var(--blanco);
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            line-height: 1.1;
-        }
-        .gt-title-block span {
-            color: var(--dorado-cl);
-            font-size: 0.85rem;
-            font-weight: 400;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .gt-activo-bar { background: var(--dorado); padding: 10px 32px; }
-        .gt-activo-bar-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--verde-osc);
-        }
-        .gt-activo-nombre { font-size: 1rem; font-weight: 700; }
-        .gt-badge {
-            background: var(--verde-osc);
-            color: var(--dorado-cl);
-            border-radius: 20px;
-            padding: 2px 12px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-
-        .gt-breadcrumb {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 16px 32px 0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.82rem;
-        }
-        .gt-breadcrumb a {
-            color: var(--verde);
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .gt-breadcrumb a:hover { text-decoration: underline; }
-
-        .gt-main {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 24px 32px 32px;
-            display: flex;
-            flex-direction: column;
-            gap: 28px;
-        }
-
-        .gt-card {
-            background: var(--blanco);
-            border-radius: 12px;
-            box-shadow: var(--sombra);
-            border: 1px solid var(--gris-borde);
-        }
-        .gt-card-header {
-            background: var(--verde);
-            color: var(--blanco);
-            padding: 14px 20px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-radius: 12px 12px 0 0;
-        }
-        .gt-card-header.rojo { background: var(--rojo); }
-        .gt-card-body { padding: 22px; }
-
-        /* Selector de partido */
-        .gt-partido-selector {
-            background: #f0f9f3;
-            border: 1.5px solid var(--verde);
-            border-radius: 10px;
-            padding: 16px 20px;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-        .gt-partido-selector label {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--verde-osc);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
-        }
-        .gt-partido-selector .ui-selectonemenu {
-            border: 1.5px solid var(--gris-borde) !important;
-            border-radius: 7px !important;
-            font-size: 0.9rem !important;
-            min-width: 280px;
-        }
-        .gt-partido-selector .ui-selectonemenu .ui-selectonemenu-trigger {
-            background: var(--verde) !important;
-            border-color: var(--verde) !important;
-        }
-
-        /* Dos columnas para registrar */
-        .gt-reg-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-        }
-
-        .gt-field { margin-bottom: 16px; }
-        .gt-field label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--texto-cl);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-        }
-        .gt-field .ui-inputtext,
-        .gt-field .ui-selectonemenu {
-            width: 100% !important;
-            border: 1.5px solid var(--gris-borde) !important;
-            border-radius: 7px !important;
-            padding: 9px 12px !important;
-            font-size: 0.9rem !important;
-        }
-        .gt-field .ui-inputtext:focus {
-            border-color: var(--verde) !important;
-            box-shadow: 0 0 0 3px rgba(26,127,60,0.12) !important;
-            outline: none !important;
-        }
-        .gt-field .ui-selectonemenu .ui-selectonemenu-trigger {
-            background: var(--verde) !important;
-            border-color: var(--verde) !important;
-            border-radius: 0 7px 7px 0 !important;
-        }
-
-        .btn-registrar .ui-button {
-            background: var(--verde) !important;
-            border-color: var(--verde) !important;
-            border-radius: 8px !important;
-            font-weight: 700 !important;
-            width: 100%;
-            padding: 10px !important;
-            font-size: 0.88rem !important;
-        }
-        .btn-registrar .ui-button:hover {
-            background: var(--verde-osc) !important;
-            border-color: var(--verde-osc) !important;
-        }
-        .btn-tarjeta .ui-button {
-            background: var(--amarillo) !important;
-            border-color: var(--amarillo) !important;
-            border-radius: 8px !important;
-            font-weight: 700 !important;
-            width: 100%;
-            padding: 10px !important;
-            font-size: 0.88rem !important;
-            color: #1c2b1c !important;
-        }
-        .btn-tarjeta .ui-button:hover {
-            background: #f57f17 !important;
-            border-color: #f57f17 !important;
-            color: #fff !important;
-        }
-
-        .gt-msg {
-            margin-top: 14px;
-            padding: 10px 14px;
-            border-radius: 7px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            background: #e8f5e9;
-            color: var(--verde-osc);
-            border-left: 4px solid var(--verde);
-        }
-        .gt-msg.error {
-            background: #fdecea;
-            color: var(--rojo);
-            border-left-color: var(--rojo);
-        }
-
-        .gt-aviso {
-            padding: 32px;
-            text-align: center;
-            color: var(--texto-cl);
-            font-size: 0.9rem;
-        }
-        .gt-aviso .aviso-icon { font-size: 2.5rem; margin-bottom: 12px; }
-        .gt-aviso a { color: var(--verde); font-weight: 600; text-decoration: none; }
-
-        .gt-table-wrap { overflow-x: auto; }
-
-        .ui-datatable thead th {
-            background: var(--verde-osc) !important;
-            color: var(--blanco) !important;
-            font-size: 0.75rem !important;
-            font-weight: 700 !important;
-            text-transform: uppercase !important;
-            letter-spacing: 0.5px !important;
-            padding: 10px 14px !important;
-            border: none !important;
-        }
-        .ui-datatable tbody tr td {
-            font-size: 0.88rem !important;
-            padding: 10px 14px !important;
-            border-color: var(--gris-borde) !important;
-            vertical-align: middle !important;
-        }
-        .ui-datatable tbody tr:hover td { background: #f0f9f3 !important; }
-
-        .minuto-badge {
-            display: inline-block;
-            background: var(--verde-osc);
-            color: var(--dorado-cl);
-            border-radius: 6px;
-            padding: 2px 10px;
-            font-size: 0.82rem;
-            font-weight: 700;
-        }
-        .tarjeta-amarilla {
-            display: inline-block;
-            background: var(--amarillo);
-            color: #1c2b1c;
-            border-radius: 4px;
-            padding: 2px 12px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            border: 1px solid #f57f17;
-        }
-        .tarjeta-roja {
-            display: inline-block;
-            background: var(--rojo);
-            color: #fff;
-            border-radius: 4px;
-            padding: 2px 12px;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-
-        /* Tabla disciplina */
-        .disciplina-header {
-            background: #7b1fa2 !important;
-        }
-
-        .gt-footer {
-            text-align: center;
-            padding: 24px;
-            font-size: 0.78rem;
-            color: var(--texto-cl);
-            border-top: 1px solid var(--gris-borde);
-            margin-top: 20px;
-        }
-
-        @media (max-width: 900px) {
-            .gt-reg-row { grid-template-columns: 1fr; }
-            .gt-main { padding: 16px; }
-            .gt-breadcrumb { padding: 12px 16px 0; }
-            .gt-partido-selector { flex-direction: column; align-items: flex-start; }
-        }
+        .ui-datatable tbody tr.ui-state-highlight td { background: rgba(34,197,94,0.07) !important; }
+        .ui-datatable tbody tr:hover td { background: rgba(34,197,94,0.04) !important; }
     </style>
 </h:head>
 
 <h:body>
 
+    <!-- HEADER -->
     <div class="gt-header">
         <div class="gt-header-inner">
-            <div class="gt-logo">⚽</div>
+            <div class="gt-logo">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+                    <path d="M24 4L6 13v12c0 10.5 7.7 20.3 18 22.7C35.3 45.3 43 35.5 43 25V13L24 4z"
+                          fill="#16a34a" stroke="#22c55e" stroke-width="1.5"/>
+                    <circle cx="24" cy="24" r="9" fill="#0d2b0d" stroke="#22c55e" stroke-width="1.2"/>
+                    <polygon points="24,16 26,22 32,22 27,26 29,32 24,28 19,32 21,26 16,22 22,22"
+                             fill="#22c55e"/>
+                </svg>
+            </div>
             <div class="gt-title-block">
-                <h1>GoalTrack Champions</h1>
-                <span>Sistema de Gestión de Torneos de Fútbol</span>
+                <h1><span class="verde">Goal</span>Track Champions</h1>
+                <p>Sistema de Gestión de Torneos de Fútbol</p>
+            </div>
+            <div class="gt-user-block">
+                <div class="gt-avatar">
+                    <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <circle cx="18" cy="18" r="18" fill="#1c2230"/>
+                        <circle cx="18" cy="14" r="6" fill="#475569"/>
+                        <ellipse cx="18" cy="30" rx="10" ry="7" fill="#475569"/>
+                    </svg>
+                </div>
+                <div class="gt-user-info">
+                    <span class="gt-user-name">Administrador</span>
+                    <span class="gt-user-role">Administrador</span>
+                </div>
+                <span class="gt-user-chevron">&#8964;</span>
             </div>
         </div>
     </div>
 
+    <!-- TORNEO ACTIVO -->
     <div class="gt-activo-bar">
         <div class="gt-activo-bar-inner">
-            <span>🏆 Torneo activo:</span>
+            <span>Torneo activo:</span>
             <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
                 <span class="gt-activo-nombre">
                     #{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio}
                 </span>
-                <span class="gt-badge">#{torneoBean.torneoActivo.estado}</span>
+                <span class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
+                    #{torneoBean.torneoActivo.estado}
+                </span>
             </h:panelGroup>
             <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-                <span style="font-style:italic; font-weight:400;">Ninguno seleccionado</span>
+                <span style="font-style:italic; color:var(--texto-dim);">
+                    Ninguno seleccionado — haz clic en Activar
+                </span>
             </h:panelGroup>
         </div>
     </div>
 
+    <!-- BREADCRUMB -->
     <div class="gt-breadcrumb">
-        <h:link outcome="index">🏠 Inicio</h:link>
+        <h:link outcome="index">Inicio</h:link>
         <span>›</span>
-        <span style="font-weight:600; color:var(--verde);">📊 Estadísticas</span>
+        <span class="current">Estadísticas</span>
     </div>
 
+    <!-- CONTENIDO -->
     <div class="gt-main">
+        <div class="gt-main-full">
 
-        <h:panelGroup rendered="#{torneoBean.torneoActivo == null}" layout="block">
-            <div class="gt-card">
-                <div class="gt-card-body">
-                    <div class="gt-aviso">
-                        <div class="aviso-icon">⚠️</div>
-                        <p>No hay ningún torneo activo seleccionado.</p>
-                        <br/>
-                        <h:link outcome="index">← Volver al inicio y seleccionar un torneo</h:link>
-                    </div>
-                </div>
-            </div>
-        </h:panelGroup>
-
-        <h:panelGroup rendered="#{torneoBean.torneoActivo != null}" layout="block">
-
-            <!-- ══ SELECTOR DE PARTIDO ══ -->
-            <div class="gt-card">
-                <div class="gt-card-header">
-                    <span>🎯</span> Seleccionar partido
-                </div>
-                <div class="gt-card-body">
-                    <h:form id="formSelector">
-                        <div class="gt-partido-selector">
-                            <label>Partido:</label>
-                            <p:selectOneMenu id="selectorPartido"
-                                             value="#{estadisticaBean.idPartido}"
-                                             style="min-width:320px;">
-                                <f:selectItem itemLabel="— Seleccione un partido —"
-                                              itemValue="0"
-                                              noSelectionOption="true" />
-                                <f:selectItems value="#{partidoBean.partidosGrupos}"
-                                               var="pt"
-                                               itemLabel="#{pt.nombreEquipoLocal} vs #{pt.nombreEquipoVisitante} (#{pt.fecha}) [GRUPOS]"
-                                               itemValue="#{pt.id}" />
-                                <f:selectItems value="#{partidoBean.partidosEliminatorios}"
-                                               var="pt"
-                                               itemLabel="#{pt.nombreEquipoLocal} vs #{pt.nombreEquipoVisitante} (#{pt.fecha}) [#{pt.fase}]"
-                                               itemValue="#{pt.id}" />
-                                <p:ajax event="change"
-                                        update="panelRegistro panelGoles panelTarjetas"
-                                        listener="#{estadisticaBean.setIdPartido(estadisticaBean.idPartido)}" />
-                            </p:selectOneMenu>
-                        </div>
-                    </h:form>
-                </div>
-            </div>
-
-            <!-- ══ REGISTRAR GOL Y TARJETA ══ -->
-            <h:panelGroup id="panelRegistro" layout="block">
-                <h:panelGroup rendered="#{estadisticaBean.idPartido gt 0}" layout="block">
-                    <div class="gt-reg-row">
-
-                        <!-- Registrar Gol -->
-                        <div class="gt-card">
-                            <div class="gt-card-header">
-                                <span>⚽</span> Registrar Gol
-                            </div>
-                            <div class="gt-card-body">
-                                <h:form id="formGol">
-
-                                    <div class="gt-field">
-                                        <label for="jugadorGol">Jugador</label>
-                                        <p:selectOneMenu id="jugadorGol"
-                                                         value="#{estadisticaBean.idJugador}"
-                                                         required="true"
-                                                         requiredMessage="Seleccione un jugador.">
-                                            <f:selectItem itemLabel="— Seleccione —"
-                                                          itemValue="0"
-                                                          noSelectionOption="true" />
-                                            <f:selectItems value="#{estadisticaBean.jugadoresDelPartido}"
-                                                           var="j"
-                                                           itemLabel="#{j.nombre} #{j.apellido} (##{j.numeroCamiseta})"
-                                                           itemValue="#{j.id}" />
-                                        </p:selectOneMenu>
-                                        <p:message for="jugadorGol" />
-                                    </div>
-
-                                    <div class="gt-field">
-                                        <label for="minutoGol">Minuto (1-120)</label>
-                                        <p:inputText id="minutoGol"
-                                                     value="#{estadisticaBean.minuto}"
-                                                     placeholder="Ej: 45"
-                                                     required="true"
-                                                     requiredMessage="El minuto es obligatorio." />
-                                        <p:message for="minutoGol" />
-                                    </div>
-
-                                    <div class="btn-registrar">
-                                        <p:commandButton value="Registrar gol"
-                                                         icon="pi pi-plus"
-                                                         action="#{estadisticaBean.registrarGol}"
-                                                         update="formGol panelGoles" />
-                                    </div>
-
-                                    <h:panelGroup rendered="#{not empty estadisticaBean.mensaje}"
-                                                  layout="block">
-                                        <div class="gt-msg #{estadisticaBean.mensaje.startsWith('Error') or estadisticaBean.mensaje.startsWith('El jugador') or estadisticaBean.mensaje.startsWith('El minuto') or estadisticaBean.mensaje.startsWith('Partido') or estadisticaBean.mensaje.startsWith('Jugador') ? 'error' : ''}">
-                                            #{estadisticaBean.mensaje}
-                                        </div>
-                                    </h:panelGroup>
-
-                                </h:form>
-                            </div>
-                        </div>
-
-                        <!-- Registrar Tarjeta -->
-                        <div class="gt-card">
-                            <div class="gt-card-header" style="background: var(--amarillo); color: #1c2b1c;">
-                                <span>🟨</span> Registrar Tarjeta
-                            </div>
-                            <div class="gt-card-body">
-                                <h:form id="formTarjeta">
-
-                                    <div class="gt-field">
-                                        <label for="jugadorTarjeta">Jugador</label>
-                                        <p:selectOneMenu id="jugadorTarjeta"
-                                                         value="#{estadisticaBean.idJugador}"
-                                                         required="true"
-                                                         requiredMessage="Seleccione un jugador.">
-                                            <f:selectItem itemLabel="— Seleccione —"
-                                                          itemValue="0"
-                                                          noSelectionOption="true" />
-                                            <f:selectItems value="#{estadisticaBean.jugadoresDelPartido}"
-                                                           var="j"
-                                                           itemLabel="#{j.nombre} #{j.apellido} (##{j.numeroCamiseta})"
-                                                           itemValue="#{j.id}" />
-                                        </p:selectOneMenu>
-                                        <p:message for="jugadorTarjeta" />
-                                    </div>
-
-                                    <div class="gt-field">
-                                        <label for="tipoTarjeta">Tipo</label>
-                                        <p:selectOneMenu id="tipoTarjeta"
-                                                         value="#{estadisticaBean.tipoTarjeta}"
-                                                         required="true"
-                                                         requiredMessage="Seleccione el tipo.">
-                                            <f:selectItem itemLabel="— Seleccione —"
-                                                          itemValue=""
-                                                          noSelectionOption="true" />
-                                            <f:selectItem itemLabel="🟨 Amarilla" itemValue="Amarilla" />
-                                            <f:selectItem itemLabel="🟥 Roja"     itemValue="Roja" />
-                                        </p:selectOneMenu>
-                                        <p:message for="tipoTarjeta" />
-                                    </div>
-
-                                    <div class="gt-field">
-                                        <label for="minutoTarjeta">Minuto (1-120)</label>
-                                        <p:inputText id="minutoTarjeta"
-                                                     value="#{estadisticaBean.minuto}"
-                                                     placeholder="Ej: 78"
-                                                     required="true"
-                                                     requiredMessage="El minuto es obligatorio." />
-                                        <p:message for="minutoTarjeta" />
-                                    </div>
-
-                                    <div class="btn-tarjeta">
-                                        <p:commandButton value="Registrar tarjeta"
-                                                         icon="pi pi-id-card"
-                                                         action="#{estadisticaBean.registrarTarjeta}"
-                                                         update="formTarjeta panelTarjetas" />
-                                    </div>
-
-                                    <h:panelGroup rendered="#{not empty estadisticaBean.mensaje}"
-                                                  layout="block">
-                                        <div class="gt-msg #{estadisticaBean.mensaje.startsWith('Error') or estadisticaBean.mensaje.startsWith('El jugador') or estadisticaBean.mensaje.startsWith('El minuto') or estadisticaBean.mensaje.startsWith('El tipo') ? 'error' : ''}">
-                                            #{estadisticaBean.mensaje}
-                                        </div>
-                                    </h:panelGroup>
-
-                                </h:form>
-                            </div>
-                        </div>
-
-                    </div>
-                </h:panelGroup>
-
-                <h:panelGroup rendered="#{estadisticaBean.idPartido == 0}" layout="block">
-                    <div class="gt-card">
-                        <div class="gt-card-body">
-                            <div class="gt-aviso">
-                                <div class="aviso-icon">👆</div>
-                                <p>Selecciona un partido arriba para registrar goles y tarjetas.</p>
-                            </div>
+            <!-- Sin torneo activo -->
+            <h:panelGroup rendered="#{torneoBean.torneoActivo == null}" layout="block">
+                <div class="gt-card">
+                    <div class="gt-card-body">
+                        <div class="gt-aviso">
+                            <div class="aviso-icon">⚠️</div>
+                            <p>No hay ningún torneo activo seleccionado.</p>
+                            <br/>
+                            <h:link outcome="index">← Volver al inicio y seleccionar un torneo</h:link>
                         </div>
                     </div>
-                </h:panelGroup>
+                </div>
             </h:panelGroup>
 
-            <!-- ══ GOLES DEL PARTIDO ══ -->
-            <h:panelGroup id="panelGoles" layout="block"
-                          rendered="#{estadisticaBean.idPartido gt 0}">
-                <div class="gt-card">
+            <h:panelGroup rendered="#{torneoBean.torneoActivo != null}" layout="block">
+
+                <!-- Selector de partido -->
+                <div class="gt-card" style="margin-bottom:20px;">
                     <div class="gt-card-header">
-                        <span>⚽</span> Goles del partido
+                        <span class="icon">🎯</span> Seleccionar partido
                     </div>
-                    <div class="gt-card-body" style="padding:0;">
-                        <div class="gt-table-wrap">
-                            <h:form id="formTablaGoles">
-                                <p:dataTable value="#{estadisticaBean.golesDelPartido}"
-                                             var="g"
-                                             emptyMessage="Sin goles registrados aún.">
-
-                                    <p:column headerText="Minuto" style="width:80px; text-align:center;">
-                                        <span class="minuto-badge">#{g.minuto}'</span>
-                                    </p:column>
-
-                                    <p:column headerText="Jugador">
-                                        <h:outputText value="#{g.nombreJugador}"
-                                                      style="font-weight:600;" />
-                                    </p:column>
-
-                                </p:dataTable>
-                            </h:form>
-                        </div>
-                    </div>
-                </div>
-            </h:panelGroup>
-
-            <!-- ══ TARJETAS DEL PARTIDO ══ -->
-            <h:panelGroup id="panelTarjetas" layout="block"
-                          rendered="#{estadisticaBean.idPartido gt 0}">
-                <div class="gt-card">
-                    <div class="gt-card-header" style="background:#7b1fa2;">
-                        <span>🟨</span> Tarjetas del partido
-                    </div>
-                    <div class="gt-card-body" style="padding:0;">
-                        <div class="gt-table-wrap">
-                            <h:form id="formTablaTarjetas">
-                                <p:dataTable value="#{estadisticaBean.tarjetasDelPartido}"
-                                             var="t"
-                                             emptyMessage="Sin tarjetas registradas aún.">
-
-                                    <p:column headerText="Minuto" style="width:80px; text-align:center;">
-                                        <span class="minuto-badge">#{t.minuto}'</span>
-                                    </p:column>
-
-                                    <p:column headerText="Jugador">
-                                        <h:outputText value="#{t.nombreJugador}"
-                                                      style="font-weight:600;" />
-                                    </p:column>
-
-                                    <p:column headerText="Tipo" style="width:100px; text-align:center;">
-                                        <h:panelGroup rendered="#{t.tipo == 'Amarilla'}">
-                                            <span class="tarjeta-amarilla">Amarilla</span>
-                                        </h:panelGroup>
-                                        <h:panelGroup rendered="#{t.tipo == 'Roja'}">
-                                            <span class="tarjeta-roja">Roja</span>
-                                        </h:panelGroup>
-                                    </p:column>
-
-                                </p:dataTable>
-                            </h:form>
-                        </div>
-                    </div>
-                </div>
-            </h:panelGroup>
-
-            <!-- ══ DISCIPLINA GENERAL DEL TORNEO ══ -->
-            <div class="gt-card">
-                <div class="gt-card-header" style="background:#7b1fa2;">
-                    <span>📋</span> Disciplina general del torneo
-                </div>
-                <div class="gt-card-body" style="padding:0;">
-                    <div class="gt-table-wrap">
-                        <h:form id="formDisciplina">
-                            <p:dataTable value="#{estadisticaBean.disciplina}"
-                                         var="d"
-                                         emptyMessage="Sin tarjetas registradas en este torneo.">
-
-                                <p:column headerText="Jugador" style="min-width:150px;">
-                                    <h:outputText value="#{d.nombreJugador}"
-                                                  style="font-weight:600;" />
-                                </p:column>
-
-                                <p:column headerText="Tipo" style="width:100px; text-align:center;">
-                                    <h:panelGroup rendered="#{d.tipo == 'Amarilla'}">
-                                        <span class="tarjeta-amarilla">Amarilla</span>
-                                    </h:panelGroup>
-                                    <h:panelGroup rendered="#{d.tipo == 'Roja'}">
-                                        <span class="tarjeta-roja">Roja</span>
-                                    </h:panelGroup>
-                                </p:column>
-
-                                <p:column headerText="Minuto" style="width:80px; text-align:center;">
-                                    <span class="minuto-badge">#{d.minuto}'</span>
-                                </p:column>
-
-                            </p:dataTable>
+                    <div class="gt-card-body">
+                        <h:form id="formSelector">
+                            <div class="gt-partido-selector">
+                                <label>Partido:</label>
+                                <p:selectOneMenu id="selectorPartido"
+                                                 value="#{estadisticaBean.idPartido}"
+                                                 style="min-width:320px;">
+                                    <f:selectItem itemLabel="— Seleccione un partido —"
+                                                  itemValue="0"
+                                                  noSelectionOption="true" />
+                                    <f:selectItems value="#{partidoBean.partidosGrupos}"
+                                                   var="pt"
+                                                   itemLabel="#{pt.nombreEquipoLocal} vs #{pt.nombreEquipoVisitante} (#{pt.fecha}) [GRUPOS]"
+                                                   itemValue="#{pt.id}" />
+                                    <f:selectItems value="#{partidoBean.partidosEliminatorios}"
+                                                   var="pt"
+                                                   itemLabel="#{pt.nombreEquipoLocal} vs #{pt.nombreEquipoVisitante} (#{pt.fecha}) [#{pt.fase}]"
+                                                   itemValue="#{pt.id}" />
+                                    <p:ajax event="change"
+                                            update="panelRegistro panelGoles panelTarjetas"
+                                            listener="#{estadisticaBean.setIdPartido(estadisticaBean.idPartido)}" />
+                                </p:selectOneMenu>
+                            </div>
                         </h:form>
                     </div>
                 </div>
-            </div>
 
-        </h:panelGroup>
+                <!-- Registrar gol y tarjeta -->
+                <h:panelGroup id="panelRegistro" layout="block">
+                    <h:panelGroup rendered="#{estadisticaBean.idPartido gt 0}" layout="block">
+                        <div class="gt-reg-row" style="margin-bottom:20px;">
 
+                            <!-- Registrar Gol -->
+                            <div class="gt-card">
+                                <div class="gt-card-header verde-header">
+                                    <span class="icon">⚽</span> Registrar Gol
+                                </div>
+                                <div class="gt-card-body">
+                                    <h:form id="formGol">
+
+                                        <div class="gt-field">
+                                            <label for="jugadorGol">Jugador</label>
+                                            <p:selectOneMenu id="jugadorGol"
+                                                             value="#{estadisticaBean.idJugador}"
+                                                             required="true"
+                                                             requiredMessage="Seleccione un jugador.">
+                                                <f:selectItem itemLabel="— Seleccione —"
+                                                              itemValue="0"
+                                                              noSelectionOption="true" />
+                                                <f:selectItems value="#{estadisticaBean.jugadoresDelPartido}"
+                                                               var="j"
+                                                               itemLabel="#{j.nombre} #{j.apellido} (##{j.numeroCamiseta})"
+                                                               itemValue="#{j.id}" />
+                                            </p:selectOneMenu>
+                                            <p:message for="jugadorGol" />
+                                        </div>
+
+                                        <div class="gt-field">
+                                            <label for="minutoGol">Minuto (1-120)</label>
+                                            <p:inputText id="minutoGol"
+                                                         value="#{estadisticaBean.minuto}"
+                                                         placeholder="Ej: 45"
+                                                         required="true"
+                                                         requiredMessage="El minuto es obligatorio." />
+                                            <p:message for="minutoGol" />
+                                        </div>
+
+                                        <div class="btn-primario">
+                                            <p:commandButton value="Registrar gol"
+                                                             icon="pi pi-plus"
+                                                             action="#{estadisticaBean.registrarGol}"
+                                                             update="formGol panelGoles" />
+                                        </div>
+
+                                        <h:panelGroup rendered="#{not empty estadisticaBean.mensaje}" layout="block">
+                                            <div class="gt-msg #{estadisticaBean.mensaje.startsWith('Error') or estadisticaBean.mensaje.startsWith('El jugador') or estadisticaBean.mensaje.startsWith('El minuto') or estadisticaBean.mensaje.startsWith('Partido') or estadisticaBean.mensaje.startsWith('Jugador') ? 'error' : ''}">
+                                                #{estadisticaBean.mensaje}
+                                            </div>
+                                        </h:panelGroup>
+
+                                    </h:form>
+                                </div>
+                            </div>
+
+                            <!-- Registrar Tarjeta -->
+                            <div class="gt-card">
+                                <div class="gt-card-header cl-header-amarilla">
+                                    <span class="icon">🟨</span> Registrar Tarjeta
+                                </div>
+                                <div class="gt-card-body">
+                                    <h:form id="formTarjeta">
+
+                                        <div class="gt-field">
+                                            <label for="jugadorTarjeta">Jugador</label>
+                                            <p:selectOneMenu id="jugadorTarjeta"
+                                                             value="#{estadisticaBean.idJugador}"
+                                                             required="true"
+                                                             requiredMessage="Seleccione un jugador.">
+                                                <f:selectItem itemLabel="— Seleccione —"
+                                                              itemValue="0"
+                                                              noSelectionOption="true" />
+                                                <f:selectItems value="#{estadisticaBean.jugadoresDelPartido}"
+                                                               var="j"
+                                                               itemLabel="#{j.nombre} #{j.apellido} (##{j.numeroCamiseta})"
+                                                               itemValue="#{j.id}" />
+                                            </p:selectOneMenu>
+                                            <p:message for="jugadorTarjeta" />
+                                        </div>
+
+                                        <div class="gt-field">
+                                            <label for="tipoTarjeta">Tipo</label>
+                                            <p:selectOneMenu id="tipoTarjeta"
+                                                             value="#{estadisticaBean.tipoTarjeta}"
+                                                             required="true"
+                                                             requiredMessage="Seleccione el tipo.">
+                                                <f:selectItem itemLabel="— Seleccione —"
+                                                              itemValue=""
+                                                              noSelectionOption="true" />
+                                                <f:selectItem itemLabel="🟨 Amarilla" itemValue="Amarilla" />
+                                                <f:selectItem itemLabel="🟥 Roja"     itemValue="Roja" />
+                                            </p:selectOneMenu>
+                                            <p:message for="tipoTarjeta" />
+                                        </div>
+
+                                        <div class="gt-field">
+                                            <label for="minutoTarjeta">Minuto (1-120)</label>
+                                            <p:inputText id="minutoTarjeta"
+                                                         value="#{estadisticaBean.minuto}"
+                                                         placeholder="Ej: 78"
+                                                         required="true"
+                                                         requiredMessage="El minuto es obligatorio." />
+                                            <p:message for="minutoTarjeta" />
+                                        </div>
+
+                                        <div class="btn-tarjeta">
+                                            <p:commandButton value="Registrar tarjeta"
+                                                             icon="pi pi-id-card"
+                                                             action="#{estadisticaBean.registrarTarjeta}"
+                                                             update="formTarjeta panelTarjetas" />
+                                        </div>
+
+                                        <h:panelGroup rendered="#{not empty estadisticaBean.mensaje}" layout="block">
+                                            <div class="gt-msg #{estadisticaBean.mensaje.startsWith('Error') or estadisticaBean.mensaje.startsWith('El jugador') or estadisticaBean.mensaje.startsWith('El minuto') or estadisticaBean.mensaje.startsWith('El tipo') ? 'error' : ''}">
+                                                #{estadisticaBean.mensaje}
+                                            </div>
+                                        </h:panelGroup>
+
+                                    </h:form>
+                                </div>
+                            </div>
+
+                        </div>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{estadisticaBean.idPartido == 0}" layout="block">
+                        <div class="gt-card" style="margin-bottom:20px;">
+                            <div class="gt-card-body">
+                                <div class="gt-aviso">
+                                    <div class="aviso-icon">👆</div>
+                                    <p>Selecciona un partido arriba para registrar goles y tarjetas.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </h:panelGroup>
+                </h:panelGroup>
+
+                <!-- Goles del partido -->
+                <h:panelGroup id="panelGoles" layout="block"
+                              rendered="#{estadisticaBean.idPartido gt 0}">
+                    <div class="gt-card" style="margin-bottom:20px;">
+                        <div class="gt-card-header">
+                            <span class="icon">⚽</span> Goles del partido
+                        </div>
+                        <div class="gt-card-body no-pad">
+                            <div class="gt-table-wrap">
+                                <h:form id="formTablaGoles">
+                                    <p:dataTable value="#{estadisticaBean.golesDelPartido}"
+                                                 var="g"
+                                                 emptyMessage="Sin goles registrados aún.">
+                                        <p:column headerText="Minuto" style="width:80px; text-align:center;">
+                                            <span class="minuto-badge">#{g.minuto}'</span>
+                                        </p:column>
+                                        <p:column headerText="Jugador">
+                                            <h:outputText value="#{g.nombreJugador}" style="font-weight:600;" />
+                                        </p:column>
+                                    </p:dataTable>
+                                </h:form>
+                            </div>
+                        </div>
+                    </div>
+                </h:panelGroup>
+
+                <!-- Tarjetas del partido -->
+                <h:panelGroup id="panelTarjetas" layout="block"
+                              rendered="#{estadisticaBean.idPartido gt 0}">
+                    <div class="gt-card" style="margin-bottom:20px;">
+                        <div class="gt-card-header morado-header">
+                            <span class="icon">🟨</span> Tarjetas del partido
+                        </div>
+                        <div class="gt-card-body no-pad">
+                            <div class="gt-table-wrap">
+                                <h:form id="formTablaTarjetas">
+                                    <p:dataTable value="#{estadisticaBean.tarjetasDelPartido}"
+                                                 var="t"
+                                                 emptyMessage="Sin tarjetas registradas aún.">
+                                        <p:column headerText="Minuto" style="width:80px; text-align:center;">
+                                            <span class="minuto-badge">#{t.minuto}'</span>
+                                        </p:column>
+                                        <p:column headerText="Jugador">
+                                            <h:outputText value="#{t.nombreJugador}" style="font-weight:600;" />
+                                        </p:column>
+                                        <p:column headerText="Tipo" style="width:100px; text-align:center;">
+                                            <h:panelGroup rendered="#{t.tipo == 'Amarilla'}">
+                                                <span class="cl-badge-amarilla">Amarilla</span>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{t.tipo == 'Roja'}">
+                                                <span class="cl-badge-roja">Roja</span>
+                                            </h:panelGroup>
+                                        </p:column>
+                                    </p:dataTable>
+                                </h:form>
+                            </div>
+                        </div>
+                    </div>
+                </h:panelGroup>
+
+                <!-- Disciplina general del torneo -->
+                <div class="gt-card">
+                    <div class="gt-card-header morado-header">
+                        <span class="icon">📋</span> Disciplina general del torneo
+                    </div>
+                    <div class="gt-card-body no-pad">
+                        <div class="gt-table-wrap">
+                            <h:form id="formDisciplina">
+                                <p:dataTable value="#{estadisticaBean.disciplina}"
+                                             var="d"
+                                             emptyMessage="Sin tarjetas registradas en este torneo.">
+                                    <p:column headerText="Jugador" style="min-width:150px;">
+                                        <h:outputText value="#{d.nombreJugador}" style="font-weight:600;" />
+                                    </p:column>
+                                    <p:column headerText="Tipo" style="width:100px; text-align:center;">
+                                        <h:panelGroup rendered="#{d.tipo == 'Amarilla'}">
+                                            <span class="cl-badge-amarilla">Amarilla</span>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{d.tipo == 'Roja'}">
+                                            <span class="cl-badge-roja">Roja</span>
+                                        </h:panelGroup>
+                                    </p:column>
+                                    <p:column headerText="Minuto" style="width:80px; text-align:center;">
+                                        <span class="minuto-badge">#{d.minuto}'</span>
+                                    </p:column>
+                                </p:dataTable>
+                            </h:form>
+                        </div>
+                    </div>
+                </div>
+
+            </h:panelGroup>
+
+        </div>
     </div>
 
+    <!-- FOOTER -->
     <div class="gt-footer">
         GoalTrack Champions · Universidad Distrital FJSC · Bases de Datos Avanzada 2026 ·
         Pedro David Suárez Rincón &amp; Erick Mauricio Farfán Díaz

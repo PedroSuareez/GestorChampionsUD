@@ -1,563 +1,325 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
-	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
 
 <h:head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>GoalTrack Champions</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GoalTrack Champions</title>
+    <h:outputStylesheet library="css" name="estilo.css" />
+    <style>
+    .ui-datatable tbody tr,
+    .ui-datatable tbody tr.ui-datatable-even,
+    .ui-datatable tbody tr.ui-datatable-odd { background: #111920 !important; }
 
-	<h:outputStylesheet library="primefaces" name="themes/saga/theme.css" />
+    .ui-datatable tbody tr td,
+    .ui-datatable tbody tr.ui-datatable-even td,
+    .ui-datatable tbody tr.ui-datatable-odd td {
+        background: #111920 !important;
+        color: #e2e8f0 !important;
+        border-color: #1a2535 !important;
+    }
 
-	<style>
-/* ── Variables ─────────────────────────────────────── */
-:root {
-	--verde: #1a7f3c;
-	--verde-osc: #145f2d;
-	--dorado: #c9a84c;
-	--dorado-cl: #e8c96a;
-	--gris-fondo: #f4f6f4;
-	--gris-borde: #d0d8d0;
-	--texto: #1c2b1c;
-	--texto-cl: #4a5e4a;
-	--blanco: #ffffff;
-	--rojo: #c0392b;
-	--sombra: 0 2px 12px rgba(26, 127, 60, 0.10);
-}
-
-* {
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0;
-}
-
-body {
-	background: var(--gris-fondo);
-	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-	color: var(--texto);
-	min-height: 100vh;
-}
-
-/* ── Cabecera ──────────────────────────────────────── */
-.gt-header {
-	background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde)
-		60%, #2e9d50 100%);
-	padding: 0;
-	border-bottom: 4px solid var(--dorado);
-}
-
-.gt-header-inner {
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 20px 32px;
-	display: flex;
-	align-items: center;
-	gap: 20px;
-}
-
-.gt-logo {
-	width: 60px;
-	height: 60px;
-	background: var(--dorado);
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 28px;
-	flex-shrink: 0;
-	box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.3);
-}
-
-.gt-title-block h1 {
-	color: var(--blanco);
-	font-size: 1.75rem;
-	font-weight: 700;
-	letter-spacing: -0.5px;
-	line-height: 1.1;
-}
-
-.gt-title-block span {
-	color: var(--dorado-cl);
-	font-size: 0.85rem;
-	font-weight: 400;
-	letter-spacing: 1.5px;
-	text-transform: uppercase;
-}
-
-/* ── Banda torneo activo ───────────────────────────── */
-.gt-activo-bar {
-	background: var(--dorado);
-	padding: 10px 32px;
-	max-width: 100%;
-}
-
-.gt-activo-bar-inner {
-	max-width: 1200px;
-	margin: 0 auto;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	font-size: 0.88rem;
-	font-weight: 600;
-	color: var(--verde-osc);
-}
-
-.gt-activo-nombre {
-	font-size: 1rem;
-	font-weight: 700;
-}
-
-.gt-badge {
-	background: var(--verde-osc);
-	color: var(--dorado-cl);
-	border-radius: 20px;
-	padding: 2px 12px;
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.5px;
-	text-transform: uppercase;
-}
-
-.gt-badge.finalizado {
-	background: var(--rojo);
-	color: #fff;
-}
-
-/* ── Layout principal ──────────────────────────────── */
-.gt-main {
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 32px;
-	display: grid;
-	grid-template-columns: 380px 1fr;
-	gap: 28px;
-}
-
-/* ── Tarjetas ──────────────────────────────────────── */
-.gt-card {
-	background: var(--blanco);
-	border-radius: 12px;
-	box-shadow: var(--sombra);
-	border: 1px solid var(--gris-borde);
-	overflow: hidden;
-}
-
-.gt-card-header {
-	background: var(--verde);
-	color: var(--blanco);
-	padding: 14px 20px;
-	font-size: 0.82rem;
-	font-weight: 700;
-	letter-spacing: 1px;
-	text-transform: uppercase;
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.gt-card-header .icon {
-	font-size: 1rem;
-}
-
-.gt-card-body {
-	padding: 22px;
-}
-
-/* ── Formulario ────────────────────────────────────── */
-.gt-field {
-	margin-bottom: 16px;
-}
-
-.gt-field label {
-	display: block;
-	font-size: 0.78rem;
-	font-weight: 600;
-	color: var(--texto-cl);
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-	margin-bottom: 6px;
-}
-
-.gt-field .ui-inputtext, .gt-field .ui-spinner input {
-	width: 100% !important;
-	border: 1.5px solid var(--gris-borde) !important;
-	border-radius: 7px !important;
-	padding: 9px 12px !important;
-	font-size: 0.9rem !important;
-	transition: border-color 0.2s;
-}
-
-.gt-field .ui-inputtext:focus {
-	border-color: var(--verde) !important;
-	box-shadow: 0 0 0 3px rgba(26, 127, 60, 0.12) !important;
-	outline: none !important;
-}
-
-/* ── Botones ───────────────────────────────────────── */
-.btn-crear .ui-button {
-	background: var(--verde) !important;
-	border-color: var(--verde) !important;
-	border-radius: 8px !important;
-	font-weight: 700 !important;
-	width: 100%;
-	padding: 10px !important;
-	font-size: 0.88rem !important;
-	letter-spacing: 0.3px;
-	transition: background 0.2s;
-}
-
-.btn-crear .ui-button:hover {
-	background: var(--verde-osc) !important;
-	border-color: var(--verde-osc) !important;
-}
-
-/* ── Mensaje ───────────────────────────────────────── */
-.gt-msg {
-	margin-top: 14px;
-	padding: 10px 14px;
-	border-radius: 7px;
-	font-size: 0.84rem;
-	font-weight: 600;
-	background: #e8f5e9;
-	color: var(--verde-osc);
-	border-left: 4px solid var(--verde);
-}
-
-/* ── Tabla de torneos ──────────────────────────────── */
-.gt-table-wrap {
-	overflow-x: auto;
-}
-
-.ui-datatable .ui-datatable-header {
-	display: none;
-}
-
-.ui-datatable thead th {
-	background: var(--verde-osc) !important;
-	color: var(--blanco) !important;
-	font-size: 0.75rem !important;
-	font-weight: 700 !important;
-	text-transform: uppercase !important;
-	letter-spacing: 0.5px !important;
-	padding: 10px 14px !important;
-	border: none !important;
-}
-
-.ui-datatable tbody tr td {
-	font-size: 0.88rem !important;
-	padding: 10px 14px !important;
-	border-color: var(--gris-borde) !important;
-	vertical-align: middle !important;
-}
-
-.ui-datatable tbody tr:hover td {
-	background: #f0f9f3 !important;
-}
-
-.ui-datatable tbody tr.ui-state-highlight td {
-	background: #d4edda !important;
-	color: var(--verde-osc) !important;
-}
-
-.btn-seleccionar .ui-button {
-	background: var(--verde) !important;
-	border-color: var(--verde) !important;
-	border-radius: 6px !important;
-	font-size: 0.78rem !important;
-	padding: 5px 14px !important;
-	font-weight: 600 !important;
-}
-
-.btn-finalizar .ui-button {
-	background: transparent !important;
-	border: 1.5px solid var(--rojo) !important;
-	color: var(--rojo) !important;
-	border-radius: 6px !important;
-	font-size: 0.78rem !important;
-	padding: 5px 14px !important;
-	font-weight: 600 !important;
-}
-
-.btn-finalizar .ui-button:hover {
-	background: var(--rojo) !important;
-	color: #fff !important;
-}
-
-/* ── Navegación rápida ─────────────────────────────── */
-.gt-nav {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 12px;
-}
-
-.gt-nav-link {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	background: var(--blanco);
-	border: 1.5px solid var(--gris-borde);
-	border-radius: 10px;
-	padding: 20px 12px;
-	text-decoration: none;
-	color: var(--texto);
-	font-size: 0.82rem;
-	font-weight: 600;
-	text-align: center;
-	transition: all 0.18s;
-	cursor: pointer;
-}
-
-.gt-nav-link:hover {
-	border-color: var(--verde);
-	background: #f0f9f3;
-	color: var(--verde-osc);
-	transform: translateY(-2px);
-	box-shadow: 0 4px 12px rgba(26, 127, 60, 0.12);
-}
-
-.gt-nav-link .nav-icon {
-	font-size: 1.6rem;
-}
-
-/* ── Footer ────────────────────────────────────────── */
-.gt-footer {
-	text-align: center;
-	padding: 24px;
-	font-size: 0.78rem;
-	color: var(--texto-cl);
-	border-top: 1px solid var(--gris-borde);
-	margin-top: 20px;
-}
-
-/* ── Responsive ────────────────────────────────────── */
-@media ( max-width : 900px) {
-	.gt-main {
-		grid-template-columns: 1fr;
-		padding: 16px;
-	}
-}
+    .ui-datatable tbody tr.ui-state-highlight td { background: rgba(34,197,94,0.07) !important; }
+    .ui-datatable tbody tr:hover td { background: rgba(34,197,94,0.04) !important; }
 </style>
 </h:head>
 
 <h:body>
 
-	<!-- ══ CABECERA ══════════════════════════════════════════ -->
-	<div class="gt-header">
-		<div class="gt-header-inner">
-			<div class="gt-logo">⚽</div>
-			<div class="gt-title-block">
-				<h1>GoalTrack Champions</h1>
-				<span>Sistema de Gestión de Torneos de Fútbol</span>
-			</div>
-		</div>
-	</div>
+    <!-- HEADER -->
+    <div class="gt-header">
+        <div class="gt-header-inner">
+            <div class="gt-logo">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+                    <path d="M24 4L6 13v12c0 10.5 7.7 20.3 18 22.7C35.3 45.3 43 35.5 43 25V13L24 4z"
+                          fill="#16a34a" stroke="#22c55e" stroke-width="1.5"/>
+                    <circle cx="24" cy="24" r="9" fill="#0d2b0d" stroke="#22c55e" stroke-width="1.2"/>
+                    <polygon points="24,16 26,22 32,22 27,26 29,32 24,28 19,32 21,26 16,22 22,22"
+                             fill="#22c55e"/>
+                </svg>
+            </div>
+            <div class="gt-title-block">
+                <h1><span class="verde">Goal</span>Track Champions</h1>
+                <p>Sistema de Gestión de Torneos de Fútbol</p>
+            </div>
+            <!-- Usuario en header -->
+            <div class="gt-user-block">
+                <div class="gt-avatar">
+                    <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <circle cx="18" cy="18" r="18" fill="#1c2230"/>
+                        <circle cx="18" cy="14" r="6" fill="#475569"/>
+                        <ellipse cx="18" cy="30" rx="10" ry="7" fill="#475569"/>
+                    </svg>
+                </div>
+                <div class="gt-user-info">
+                    <span class="gt-user-name">Administrador</span>
+                    <span class="gt-user-role">Administrador</span>
+                </div>
+                <span class="gt-user-chevron">&#8964;</span>
+            </div>
+        </div>
+    </div>
 
-	<!-- ══ BANDA TORNEO ACTIVO ════════════════════════════════ -->
-	<div class="gt-activo-bar">
-		<div class="gt-activo-bar-inner">
-			<span>🏆 Torneo activo:</span>
-			<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
-				<span class="gt-activo-nombre">
-					#{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio} </span>
-				<span
-					class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
-					#{torneoBean.torneoActivo.estado} </span>
-			</h:panelGroup>
-			<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-				<span style="font-style: italic; font-weight: 400;"> Ninguno
-					seleccionado — haz clic en "Seleccionar" en la tabla </span>
-			</h:panelGroup>
-		</div>
-	</div>
+    <!-- TORNEO ACTIVO -->
+    <div class="gt-activo-bar">
+        <div class="gt-activo-bar-inner">
+            <span>Torneo activo:</span>
+            <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
+                <span class="gt-activo-nombre">
+                    #{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio}
+                </span>
+                <span class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
+                    #{torneoBean.torneoActivo.estado}
+                </span>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+                <span style="font-style:italic; color:var(--texto-dim);">
+                    Ninguno seleccionado — haz clic en Activar
+                </span>
+            </h:panelGroup>
+        </div>
+    </div>
 
-	<!-- ══ CONTENIDO PRINCIPAL ════════════════════════════════ -->
-	<div class="gt-main">
+    <!-- CONTENIDO -->
+    <div class="gt-main">
+        <div class="gt-main-grid">
 
-		<!-- ── Columna izquierda: Crear torneo + Navegación ── -->
-		<div>
+            <!-- COLUMNA IZQUIERDA -->
+            <div style="display:flex; flex-direction:column; gap:20px;">
 
-			<div class="gt-card" style="margin-bottom: 24px;">
-				<div class="gt-card-header">
-					<span class="icon">➕</span> Crear nuevo torneo
-				</div>
-				<div class="gt-card-body">
-					<h:form id="formCrear">
+                <!-- Crear torneo -->
+                <div class="gt-card">
+                    <div class="gt-card-header verde-header">
+                        <span class="icon">+</span> Crear nuevo torneo
+                    </div>
+                    <div class="gt-card-body">
+                        <h:form id="formCrear">
 
-						<div class="gt-field">
-							<label for="nombre">Nombre del torneo</label>
-							<p:inputText id="nombre" value="#{torneoBean.nombre}"
-								placeholder="Ej: Copa Primavera" required="true"
-								requiredMessage="El nombre es obligatorio." maxlength="100" />
-							<p:message for="nombre" />
-						</div>
+                            <div class="gt-field">
+                                <label for="nombre">Nombre del torneo</label>
+                                <p:inputText id="nombre" value="#{torneoBean.nombre}"
+                                    placeholder="Ej: Copa Primavera" required="true"
+                                    requiredMessage="El nombre es obligatorio." maxlength="100" />
+                                <p:message for="nombre" />
+                            </div>
 
-						<div class="gt-field">
-							<label for="anio">Año</label>
-							<p:inputText id="anio" value="#{torneoBean.anio}"
-								placeholder="Ej: 2026" required="true"
-								requiredMessage="El año es obligatorio." />
-							<p:message for="anio" />
-						</div>
+                            <div class="gt-field">
+                                <label for="anio">Año</label>
+                                <p:inputText id="anio" value="#{torneoBean.anio}"
+                                    placeholder="Ej: 2026" required="true"
+                                    requiredMessage="El año es obligatorio." />
+                                <p:message for="anio" />
+                            </div>
 
-						<div class="gt-field">
-							<label for="cantGrupo">Equipos por grupo</label>
-							<p:inputNumber id="cantGrupo"
-								value="#{torneoBean.cantidadEquiposPorGrupo}" required="true"
-								requiredMessage="La cantidad de equipos por grupo es obligatoria."
-								decimalPlaces="0" minValue="2" />
-							<p:message for="cantGrupo" />
-						</div>
-						<div class="gt-field">
-							<label for="formato">Formato de eliminatoria</label>
-							<p:selectOneMenu id="formato"
-								value="#{torneoBean.formatoEliminatoria}" style="width:100%;">
-								<f:selectItem itemLabel="— Seleccione —" itemValue=""
-									noSelectionOption="true" />
-								<f:selectItem
-									itemLabel="Clásico (1°A vs 2°E, cruces entre mitades)"
-									itemValue="CLASICO" />
-								<f:selectItem
-									itemLabel="Directo (1°A vs 2°B, pares consecutivos)"
-									itemValue="DIRECTO" />
-								<f:selectItem itemLabel="Aleatorio (sorteo aleatorio de cruces)"
-									itemValue="ALEATORIO" />
-								<f:selectItem itemLabel="Por ranking (mejor 1° vs peor 2°)"
-									itemValue="RANKING" />
-							</p:selectOneMenu>
-							<p:message for="formato" />
-						</div>
+                            <div class="gt-field">
+                                <label for="cantGrupo">Equipos por grupo</label>
+                                <p:inputNumber id="cantGrupo"
+                                    value="#{torneoBean.cantidadEquiposPorGrupo}"
+                                    placeholder="Ej: 4"
+                                    required="true"
+                                    requiredMessage="La cantidad de equipos por grupo es obligatoria."
+                                    decimalPlaces="0" minValue="2" />
+                                <p:message for="cantGrupo" />
+                            </div>
 
-						<div class="btn-crear">
-							<p:commandButton value="Crear torneo" icon="pi pi-plus"
-								action="#{torneoBean.crear}" update="formCrear formTorneos"
-								resetValues="true" />
-						</div>
+                            <div class="gt-field">
+                                <label for="formato">Formato de eliminatoria</label>
+                                <p:selectOneMenu id="formato"
+                                    value="#{torneoBean.formatoEliminatoria}"
+                                    style="width:100%;">
+                                    <f:selectItem itemLabel="— Seleccione —" itemValue=""
+                                        noSelectionOption="true" />
+                                    <f:selectItem
+                                        itemLabel="Clásico (1°A vs 2°E, cruces entre mitades)"
+                                        itemValue="CLASICO" />
+                                    <f:selectItem
+                                        itemLabel="Directo (1°A vs 2°B, pares consecutivos)"
+                                        itemValue="DIRECTO" />
+                                    <f:selectItem
+                                        itemLabel="Aleatorio (sorteo aleatorio de cruces)"
+                                        itemValue="ALEATORIO" />
+                                    <f:selectItem
+                                        itemLabel="Por ranking (mejor 1° vs peor 2°)"
+                                        itemValue="RANKING" />
+                                </p:selectOneMenu>
+                                <p:message for="formato" />
+                            </div>
 
-						<h:panelGroup rendered="#{not empty torneoBean.mensaje}">
-							<div class="gt-msg">#{torneoBean.mensaje}</div>
-						</h:panelGroup>
+                            <div class="btn-primario">
+                                <p:commandButton value="Crear torneo" icon="pi pi-plus"
+                                    action="#{torneoBean.crear}"
+                                    update="formCrear formTorneos"
+                                    resetValues="true" />
+                            </div>
 
-					</h:form>
-				</div>
-			</div>
+                            <h:panelGroup rendered="#{not empty torneoBean.mensaje}">
+                                <div class="gt-msg">#{torneoBean.mensaje}</div>
+                            </h:panelGroup>
 
-			<!-- Navegación rápida (solo si hay torneo activo) -->
-			<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
-				<div class="gt-card">
-					<div class="gt-card-header">
-						<span class="icon">🗺️</span> Gestión del torneo activo
-					</div>
-					<div class="gt-card-body">
-						<div class="gt-nav">
-							<h:link outcome="grupos" class="gt-nav-link">
-								<span class="nav-icon">🔠</span>
-                                Grupos
-                            </h:link>
-							<h:link outcome="equipos" class="gt-nav-link">
-								<span class="nav-icon">🛡️</span>
-                                Equipos
-                            </h:link>
-							<h:link outcome="jugadores" class="gt-nav-link">
-								<span class="nav-icon">👤</span>
-                                Jugadores
-                            </h:link>
-							<h:link outcome="partidos" class="gt-nav-link">
-								<span class="nav-icon">📅</span>
-                                Partidos
-                            </h:link>
-							<h:link outcome="estadisticas" class="gt-nav-link">
-								<span class="nav-icon">📊</span>
-                                Estadísticas
-                            </h:link>
-							<h:link outcome="clasificados" class="gt-nav-link">
-								<span class="nav-icon">🏅</span>
-                                Clasificados
-                            </h:link>
-						</div>
-					</div>
-				</div>
-			</h:panelGroup>
+                        </h:form>
+                    </div>
+                </div>
 
-		</div>
+                <!-- Navegación -->
+                <h:panelGroup rendered="#{torneoBean.torneoActivo != null}" layout="block">
+                    <div class="gt-card">
+                        <div class="gt-card-header">
+                            <span class="icon">🏆</span> Gestión del torneo activo
+                        </div>
+                        <div class="gt-card-body">
+                            <div class="gt-nav">
+                                <h:link outcome="grupos" class="gt-nav-link">
+                                    <span class="nav-icon nav-icon-grupos">
+                                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                                            <circle cx="9" cy="8" r="3" stroke="#22c55e" stroke-width="1.8"/>
+                                            <circle cx="15" cy="8" r="3" stroke="#22c55e" stroke-width="1.8"/>
+                                            <path d="M3 19c0-3.3 2.7-6 6-6h6c3.3 0 6 2.7 6 6" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
+                                    <span>Grupos</span>
+                                    <span class="nav-desc">Ver y gestionar grupos</span>
+                                </h:link>
+                                <h:link outcome="equipos" class="gt-nav-link">
+                                    <span class="nav-icon">
+                                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                                            <path d="M12 3L4 7v5c0 5 3.5 9.7 8 11 4.5-1.3 8-6 8-11V7L12 3z"
+                                                  stroke="#22c55e" stroke-width="1.8" stroke-linejoin="round"/>
+                                        </svg>
+                                    </span>
+                                    <span>Equipos</span>
+                                    <span class="nav-desc">Administrar equipos</span>
+                                </h:link>
+                                <h:link outcome="jugadores" class="gt-nav-link">
+                                    <span class="nav-icon">
+                                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                                            <circle cx="12" cy="8" r="4" stroke="#22c55e" stroke-width="1.8"/>
+                                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
+                                    <span>Jugadores</span>
+                                    <span class="nav-desc">Gestionar jugadores</span>
+                                </h:link>
+                                <h:link outcome="partidos" class="gt-nav-link">
+                                    <span class="nav-icon">
+                                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                                            <rect x="3" y="4" width="18" height="17" rx="2" stroke="#22c55e" stroke-width="1.8"/>
+                                            <path d="M3 9h18" stroke="#22c55e" stroke-width="1.8"/>
+                                            <path d="M8 2v4M16 2v4" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/>
+                                            <rect x="7" y="13" width="3" height="3" rx="0.5" fill="#22c55e"/>
+                                            <rect x="14" y="13" width="3" height="3" rx="0.5" fill="#22c55e"/>
+                                        </svg>
+                                    </span>
+                                    <span>Partidos</span>
+                                    <span class="nav-desc">Programar partidos</span>
+                                </h:link>
+                                <h:link outcome="estadisticas" class="gt-nav-link">
+                                    <span class="nav-icon">
+                                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                                            <rect x="3" y="14" width="4" height="7" rx="1" fill="#22c55e" opacity="0.5"/>
+                                            <rect x="10" y="9" width="4" height="12" rx="1" fill="#22c55e" opacity="0.75"/>
+                                            <rect x="17" y="4" width="4" height="17" rx="1" fill="#22c55e"/>
+                                        </svg>
+                                    </span>
+                                    <span>Estadísticas</span>
+                                    <span class="nav-desc">Ver estadísticas</span>
+                                </h:link>
+                                <h:link outcome="clasificados" class="gt-nav-link">
+                                    <span class="nav-icon">
+                                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                                            <path d="M8 21h8M12 17v4" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/>
+                                            <path d="M5 3h14v9a7 7 0 01-14 0V3z" stroke="#22c55e" stroke-width="1.8" stroke-linejoin="round"/>
+                                            <path d="M5 7H2v3a3 3 0 003 3M19 7h3v3a3 3 0 01-3 3" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/>
+                                        </svg>
+                                    </span>
+                                    <span>Clasificados</span>
+                                    <span class="nav-desc">Fase eliminatoria</span>
+                                </h:link>
+                            </div>
+                        </div>
+                    </div>
+                </h:panelGroup>
 
-		<!-- ── Columna derecha: Tabla de torneos ──────────── -->
-		<div class="gt-card">
-			<div class="gt-card-header">
-				<span class="icon">📋</span> Torneos registrados
-			</div>
-			<div class="gt-card-body" style="padding: 0;">
-				<div class="gt-table-wrap">
-					<h:form id="formTorneos">
-						<p:dataTable value="#{torneoBean.torneos}" var="t"
-							emptyMessage="No hay torneos registrados aún."
-							styleClass="gt-torneos-table"
-							rowStyleClass="#{torneoBean.torneoActivo != null and torneoBean.torneoActivo.id == t.id ? 'ui-state-highlight' : ''}">
+            </div>
 
-							<p:column headerText="Torneo" style="min-width:160px;">
-								<h:outputText value="#{t.nombre}" style="font-weight:600;" />
-							</p:column>
+            <!-- COLUMNA DERECHA: Tabla torneos -->
+            <div class="gt-card">
+                <div class="gt-card-header">
+                    <span class="icon">🏆</span> Torneos registrados
+                </div>
+                <div class="gt-card-body no-pad">
+                    <div class="gt-table-wrap">
+                        <h:form id="formTorneos">
+                            <p:dataTable value="#{torneoBean.torneos}" var="t"
+                                emptyMessage="No hay torneos registrados aún."
+                                rowStyleClass="#{torneoBean.torneoActivo != null and torneoBean.torneoActivo.id == t.id ? 'ui-state-highlight' : ''}">
 
-							<p:column headerText="Año" style="width:60px; text-align:center;">
-								<h:outputText value="#{t.anio}" />
-							</p:column>
+                                <p:column headerText="Torneo" style="min-width:160px;">
+                                    <h:outputText value="#{t.nombre}" style="font-weight:600;" />
+                                </p:column>
 
-							<p:column headerText="Estado"
-								style="width:90px; text-align:center;">
-								<span
-									class="gt-badge #{t.estado == 'Finalizado' ? 'finalizado' : ''}">
-									#{t.estado} </span>
-							</p:column>
+                                <p:column headerText="Año" style="width:60px; text-align:center;">
+                                    <h:outputText value="#{t.anio}" />
+                                </p:column>
 
-							<p:column headerText="Formato"
-								style="width:90px; text-align:center;">
-								<h:outputText value="#{t.formatoEliminatoria}" />
-							</p:column>
+                                <p:column headerText="Estado" style="width:90px; text-align:center;">
+                                    <span class="gt-badge #{t.estado == 'Finalizado' ? 'finalizado' : ''}">
+                                        #{t.estado}
+                                    </span>
+                                </p:column>
 
-							<p:column headerText="Seleccionar"
-								style="width:100px; text-align:center;">
-								<div class="btn-seleccionar">
-									<p:commandButton value="Activar" icon="pi pi-check"
-										action="#{torneoBean.seleccionar(t)}" update="@all"
-										rendered="#{t.estado == 'Activo'}" />
-								</div>
-							</p:column>
+                                <p:column headerText="Formato" style="width:100px; text-align:center;">
+                                    <h:outputText value="#{t.formatoEliminatoria}"
+                                        style="font-size:0.78rem; color:var(--texto-sec);" />
+                                </p:column>
 
-							<p:column headerText="Finalizar"
-								style="width:100px; text-align:center;">
-								<div class="btn-finalizar">
-									<p:commandButton value="Finalizar" icon="pi pi-times"
-										action="#{torneoBean.finalizar(t.id)}"
-										update="@form :formCrear" rendered="#{t.estado == 'Activo'}">
-										<p:confirm header="¿Finalizar torneo?"
-											message="Esta acción cerrará el torneo. No podrán agregarse más partidos ni modificar resultados. ¿Continuar?"
-											icon="pi pi-exclamation-triangle" />
-									</p:commandButton>
-								</div>
-							</p:column>
+                                <p:column headerText="Seleccionar" style="width:120px; text-align:center;">
+                                    <div class="btn-seleccionar">
+                                        <p:commandButton value="Activar" icon="pi pi-check"
+                                            action="#{torneoBean.seleccionar(t)}"
+                                            update="@all"
+                                            rendered="#{t.estado == 'Activo'}" />
+                                    </div>
+                                </p:column>
 
-						</p:dataTable>
-					</h:form>
-				</div>
-			</div>
-		</div>
+                                <p:column headerText="Finalizar" style="width:110px; text-align:center;">
+                                    <div class="btn-finalizar">
+                                        <p:commandButton value="Finalizar" icon="pi pi-times"
+                                            action="#{torneoBean.finalizar(t.id)}"
+                                            update="@form :formCrear"
+                                            rendered="#{t.estado == 'Activo'}">
+                                            <p:confirm header="¿Finalizar torneo?"
+                                                message="Esta acción cerrará el torneo. No podrán agregarse más partidos ni modificar resultados. ¿Continuar?"
+                                                icon="pi pi-exclamation-triangle" />
+                                        </p:commandButton>
+                                    </div>
+                                </p:column>
 
-	</div>
+                            </p:dataTable>
+                        </h:form>
+                    </div>
+                </div>
+            </div>
 
-	<!-- ══ FOOTER ═════════════════════════════════════════════ -->
-	<div class="gt-footer">GoalTrack Champions · Universidad
-		Distrital FJSC · Bases de Datos Avanzada 2026 · Pedro David Suárez
-		Rincón &amp; Erick Mauricio Farfán Díaz</div>
+        </div>
+    </div>
 
-	<!-- Diálogo de confirmación global para p:confirm -->
-	<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-		<p:commandButton value="Sí, finalizar" type="button"
-			styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
-		<p:commandButton value="Cancelar" type="button"
-			styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />
-	</p:confirmDialog>
+    <!-- FOOTER -->
+    <div class="gt-footer">
+        GoalTrack Champions · Universidad Distrital FJSC · Bases de Datos Avanzada 2026 ·
+        Pedro David Suárez Rincón &amp; Erick Mauricio Farfán Díaz
+    </div>
+
+    <!-- Confirm dialog -->
+    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+        <p:commandButton value="Sí, finalizar" type="button"
+            styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+        <p:commandButton value="Cancelar" type="button"
+            styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />
+    </p:confirmDialog>
 
 </h:body>
 </html>

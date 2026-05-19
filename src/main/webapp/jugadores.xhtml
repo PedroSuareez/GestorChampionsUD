@@ -7,628 +7,265 @@
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>GoalTrack Champions — Jugadores</title>
-
-	<style>
-:root {
-	--verde: #1a7f3c;
-	--verde-osc: #145f2d;
-	--dorado: #c9a84c;
-	--dorado-cl: #e8c96a;
-	--gris-fondo: #f4f6f4;
-	--gris-borde: #d0d8d0;
-	--texto: #1c2b1c;
-	--texto-cl: #4a5e4a;
-	--blanco: #ffffff;
-	--rojo: #c0392b;
-	--sombra: 0 2px 12px rgba(26, 127, 60, 0.10);
-}
-
-* {
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0;
-}
-
-body {
-	background: var(--gris-fondo);
-	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-	color: var(--texto);
-	min-height: 100vh;
-}
-
-.gt-header {
-	background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde)
-		60%, #2e9d50 100%);
-	padding: 0;
-	border-bottom: 4px solid var(--dorado);
-}
-
-.gt-header-inner {
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 20px 32px;
-	display: flex;
-	align-items: center;
-	gap: 20px;
-}
-
-.gt-logo {
-	width: 60px;
-	height: 60px;
-	background: var(--dorado);
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 28px;
-	flex-shrink: 0;
-	box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.3);
-}
-
-.gt-title-block h1 {
-	color: var(--blanco);
-	font-size: 1.75rem;
-	font-weight: 700;
-	letter-spacing: -0.5px;
-	line-height: 1.1;
-}
-
-.gt-title-block span {
-	color: var(--dorado-cl);
-	font-size: 0.85rem;
-	font-weight: 400;
-	letter-spacing: 1.5px;
-	text-transform: uppercase;
-}
-
-.gt-activo-bar {
-	background: var(--dorado);
-	padding: 10px 32px;
-}
-
-.gt-activo-bar-inner {
-	max-width: 1200px;
-	margin: 0 auto;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	font-size: 0.88rem;
-	font-weight: 600;
-	color: var(--verde-osc);
-}
-
-.gt-activo-nombre {
-	font-size: 1rem;
-	font-weight: 700;
-}
-
-.gt-badge {
-	background: var(--verde-osc);
-	color: var(--dorado-cl);
-	border-radius: 20px;
-	padding: 2px 12px;
-	font-size: 0.75rem;
-	font-weight: 700;
-	text-transform: uppercase;
-}
-
-.gt-breadcrumb {
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 16px 32px 0;
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 0.82rem;
-	color: var(--texto-cl);
-}
-
-.gt-breadcrumb a {
-	color: var(--verde);
-	text-decoration: none;
-	font-weight: 600;
-}
-
-.gt-breadcrumb a:hover {
-	text-decoration: underline;
-}
-
-.gt-main {
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 24px 32px 32px;
-	display: grid;
-	grid-template-columns: 360px 1fr;
-	gap: 28px;
-}
-
-.gt-card {
-	background: var(--blanco);
-	border-radius: 12px;
-	box-shadow: var(--sombra);
-	border: 1px solid var(--gris-borde);
-	overflow: hidden;
-}
-
-.gt-card-header {
-	background: var(--verde);
-	color: var(--blanco);
-	padding: 14px 20px;
-	font-size: 0.82rem;
-	font-weight: 700;
-	letter-spacing: 1px;
-	text-transform: uppercase;
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.gt-card-body {
-	padding: 22px;
-}
-
-.gt-field {
-	margin-bottom: 16px;
-}
-
-.gt-field label {
-	display: block;
-	font-size: 0.78rem;
-	font-weight: 600;
-	color: var(--texto-cl);
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-	margin-bottom: 6px;
-}
-
-.gt-field .ui-inputtext, .gt-field .ui-selectonemenu {
-	width: 100% !important;
-	border: 1.5px solid var(--gris-borde) !important;
-	border-radius: 7px !important;
-	padding: 9px 12px !important;
-	font-size: 0.9rem !important;
-}
-
-.gt-field .ui-inputtext:focus {
-	border-color: var(--verde) !important;
-	box-shadow: 0 0 0 3px rgba(26, 127, 60, 0.12) !important;
-	outline: none !important;
-}
-
-.gt-field .ui-selectonemenu .ui-selectonemenu-trigger {
-	background: var(--verde) !important;
-	border-color: var(--verde) !important;
-	border-radius: 0 7px 7px 0 !important;
-}
-
-.gt-field .ui-spinner {
-	width: 100% !important;
-}
-
-.gt-field .ui-spinner input {
-	width: 100% !important;
-	border: 1.5px solid var(--gris-borde) !important;
-	border-radius: 7px !important;
-	padding: 9px 12px !important;
-	font-size: 0.9rem !important;
-}
-
-.btn-crear .ui-button {
-	background: var(--verde) !important;
-	border-color: var(--verde) !important;
-	border-radius: 8px !important;
-	font-weight: 700 !important;
-	width: 100%;
-	padding: 10px !important;
-	font-size: 0.88rem !important;
-}
-
-.btn-crear .ui-button:hover {
-	background: var(--verde-osc) !important;
-	border-color: var(--verde-osc) !important;
-}
-
-.gt-msg {
-	margin-top: 14px;
-	padding: 10px 14px;
-	border-radius: 7px;
-	font-size: 0.84rem;
-	font-weight: 600;
-	background: #e8f5e9;
-	color: var(--verde-osc);
-	border-left: 4px solid var(--verde);
-}
-
-.gt-msg.error {
-	background: #fdecea;
-	color: var(--rojo);
-	border-left-color: var(--rojo);
-}
-
-.gt-aviso {
-	padding: 32px;
-	text-align: center;
-	color: var(--texto-cl);
-	font-size: 0.9rem;
-}
-
-.gt-aviso .aviso-icon {
-	font-size: 2.5rem;
-	margin-bottom: 12px;
-}
-
-.gt-aviso a {
-	color: var(--verde);
-	font-weight: 600;
-	text-decoration: none;
-}
-
-/* Selector de equipo destacado */
-.gt-equipo-selector {
-	background: #f0f9f3;
-	border: 1.5px solid var(--verde);
-	border-radius: 10px;
-	padding: 16px;
-	margin-bottom: 20px;
-}
-
-.gt-equipo-selector label {
-	display: block;
-	font-size: 0.78rem;
-	font-weight: 700;
-	color: var(--verde-osc);
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-	margin-bottom: 8px;
-}
-
-.gt-table-wrap {
-	overflow-x: auto;
-}
-
-.ui-datatable thead th {
-	background: var(--verde-osc) !important;
-	color: var(--blanco) !important;
-	font-size: 0.75rem !important;
-	font-weight: 700 !important;
-	text-transform: uppercase !important;
-	letter-spacing: 0.5px !important;
-	padding: 10px 14px !important;
-	border: none !important;
-}
-
-.ui-datatable tbody tr td {
-	font-size: 0.88rem !important;
-	padding: 10px 14px !important;
-	border-color: var(--gris-borde) !important;
-	vertical-align: middle !important;
-}
-
-.ui-datatable tbody tr:hover td {
-	background: #f0f9f3 !important;
-}
-
-.posicion-badge {
-	display: inline-block;
-	border-radius: 20px;
-	padding: 2px 10px;
-	font-size: 0.75rem;
-	font-weight: 700;
-}
-
-.pos-portero {
-	background: #fff3e0;
-	color: #e65100;
-	border: 1px solid #e65100;
-}
-
-.pos-defensa {
-	background: #e3f2fd;
-	color: #1565c0;
-	border: 1px solid #1565c0;
-}
-
-.pos-mediocampista {
-	background: #f3e5f5;
-	color: #6a1b9a;
-	border: 1px solid #6a1b9a;
-}
-
-.pos-delantero {
-	background: #e8f5e9;
-	color: var(--verde-osc);
-	border: 1px solid var(--verde);
-}
-
-.num-camiseta {
-	display: inline-block;
-	background: var(--verde-osc);
-	color: var(--dorado-cl);
-	border-radius: 6px;
-	padding: 2px 10px;
-	font-size: 0.85rem;
-	font-weight: 700;
-	min-width: 32px;
-	text-align: center;
-}
-
-.activo-badge {
-	display: inline-block;
-	background: #e8f5e9;
-	color: var(--verde-osc);
-	border-radius: 20px;
-	padding: 2px 10px;
-	font-size: 0.75rem;
-	font-weight: 700;
-	border: 1px solid var(--verde);
-}
-
-.inactivo-badge {
-	display: inline-block;
-	background: #fdecea;
-	color: var(--rojo);
-	border-radius: 20px;
-	padding: 2px 10px;
-	font-size: 0.75rem;
-	font-weight: 700;
-	border: 1px solid var(--rojo);
-}
-
-.btn-desactivar .ui-button {
-	background: transparent !important;
-	border: 1.5px solid var(--rojo) !important;
-	color: var(--rojo) !important;
-	border-radius: 6px !important;
-	font-size: 0.78rem !important;
-	padding: 5px 12px !important;
-	font-weight: 600 !important;
-}
-
-.btn-desactivar .ui-button:hover {
-	background: var(--rojo) !important;
-	color: #fff !important;
-}
-
-.gt-footer {
-	text-align: center;
-	padding: 24px;
-	font-size: 0.78rem;
-	color: var(--texto-cl);
-	border-top: 1px solid var(--gris-borde);
-	margin-top: 20px;
-}
-
-@media ( max-width : 900px) {
-	.gt-main {
-		grid-template-columns: 1fr;
-		padding: 16px;
-	}
-	.gt-breadcrumb {
-		padding: 12px 16px 0;
-	}
-}
-</style>
+	<h:outputStylesheet library="css" name="estilo.css" />
 </h:head>
 
 <h:body>
 
+	<!-- HEADER -->
 	<div class="gt-header">
 		<div class="gt-header-inner">
-			<div class="gt-logo">⚽</div>
+			<div class="gt-logo">
+				<svg viewBox="0 0 48 48" fill="none"
+					xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+                    <path
+						d="M24 4L6 13v12c0 10.5 7.7 20.3 18 22.7C35.3 45.3 43 35.5 43 25V13L24 4z"
+						fill="#16a34a" stroke="#22c55e" stroke-width="1.5" />
+                    <circle cx="24" cy="24" r="9" fill="#0d2b0d"
+						stroke="#22c55e" stroke-width="1.2" />
+                    <polygon
+						points="24,16 26,22 32,22 27,26 29,32 24,28 19,32 21,26 16,22 22,22"
+						fill="#22c55e" />
+                </svg>
+			</div>
 			<div class="gt-title-block">
-				<h1>GoalTrack Champions</h1>
-				<span>Sistema de Gestión de Torneos de Fútbol</span>
+				<h1>
+					<span class="verde">Goal</span>Track Champions
+				</h1>
+				<p>Sistema de Gestión de Torneos de Fútbol</p>
+			</div>
+			<div class="gt-user-block">
+				<div class="gt-avatar">
+					<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <circle cx="18" cy="18" r="18" fill="#1c2230" />
+                        <circle cx="18" cy="14" r="6" fill="#475569" />
+                        <ellipse cx="18" cy="30" rx="10" ry="7"
+							fill="#475569" />
+                    </svg>
+				</div>
+				<div class="gt-user-info">
+					<span class="gt-user-name">Administrador</span> <span
+						class="gt-user-role">Administrador</span>
+				</div>
+				<span class="gt-user-chevron">&#8964;</span>
 			</div>
 		</div>
 	</div>
 
+	<!-- TORNEO ACTIVO -->
 	<div class="gt-activo-bar">
 		<div class="gt-activo-bar-inner">
-			<span>🏆 Torneo activo:</span>
+			<span>Torneo activo:</span>
 			<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
 				<span class="gt-activo-nombre">
 					#{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio} </span>
-				<span class="gt-badge">#{torneoBean.torneoActivo.estado}</span>
+				<span
+					class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
+					#{torneoBean.torneoActivo.estado} </span>
 			</h:panelGroup>
 			<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-				<span style="font-style: italic; font-weight: 400;">Ninguno
-					seleccionado</span>
+				<span style="font-style: italic; color: var(--texto-dim);">
+					Ninguno seleccionado — haz clic en Activar </span>
 			</h:panelGroup>
 		</div>
 	</div>
 
+	<!-- BREADCRUMB -->
 	<div class="gt-breadcrumb">
-		<h:link outcome="index">🏠 Inicio</h:link>
+		<h:link outcome="index">Inicio</h:link>
 		<span>›</span>
-		<h:link outcome="equipos">🛡️ Equipos</h:link>
-		<span>›</span> <span style="font-weight: 600; color: var(--verde);">👤
-			Jugadores</span>
+		<h:link outcome="equipos">Equipos</h:link>
+		<span>›</span> <span class="current">Jugadores</span>
 	</div>
 
+	<!-- CONTENIDO -->
 	<div class="gt-main">
+		<div class="gt-main-grid">
 
-		<!-- ── Columna izquierda: Formulario ── -->
-		<div>
+			<!-- COLUMNA IZQUIERDA: Formulario -->
+			<div>
+				<div class="gt-card">
+					<div class="gt-card-header verde-header">
+						<span class="icon">+</span> Registrar jugador
+					</div>
+					<div class="gt-card-body">
+
+						<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+							<div class="gt-aviso">
+								<div class="aviso-icon">⚠️</div>
+								<p>No hay ningún torneo activo seleccionado.</p>
+								<br />
+								<h:link outcome="index">← Volver al inicio</h:link>
+							</div>
+						</h:panelGroup>
+
+						<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
+							<h:form id="formCrearJugador">
+
+								<div class="gt-field">
+									<label for="nombreJ">Nombre</label>
+									<p:inputText id="nombreJ" value="#{jugadorBean.nombre}"
+										placeholder="Ej: Kylian" required="true"
+										requiredMessage="El nombre es obligatorio." maxlength="100" />
+									<p:message for="nombreJ" />
+								</div>
+
+								<div class="gt-field">
+									<label for="apellidoJ">Apellido</label>
+									<p:inputText id="apellidoJ" value="#{jugadorBean.apellido}"
+										placeholder="Ej: Mbappé" required="true"
+										requiredMessage="El apellido es obligatorio." maxlength="100" />
+									<p:message for="apellidoJ" />
+								</div>
+
+								<div class="gt-field">
+									<label for="camisetaJ">Número de camiseta</label>
+									<p:inputText id="camisetaJ"
+										value="#{jugadorBean.numeroCamiseta}" placeholder="1 - 99"
+										required="true"
+										requiredMessage="El número de camiseta es obligatorio." />
+									<p:message for="camisetaJ" />
+								</div>
+
+								<div class="gt-field">
+									<label for="posicionJ">Posición</label>
+									<p:selectOneMenu id="posicionJ" value="#{jugadorBean.posicion}"
+										required="true" requiredMessage="Seleccione una posición.">
+										<f:selectItem itemLabel="— Seleccione —" itemValue=""
+											noSelectionOption="true" />
+										<f:selectItem itemLabel="Portero" itemValue="Portero" />
+										<f:selectItem itemLabel="Defensa" itemValue="Defensa" />
+										<f:selectItem itemLabel="Mediocampista"
+											itemValue="Mediocampista" />
+										<f:selectItem itemLabel="Delantero" itemValue="Delantero" />
+									</p:selectOneMenu>
+									<p:message for="posicionJ" />
+								</div>
+
+								<div class="gt-field">
+									<label for="equipoJ">Equipo</label>
+									<p:selectOneMenu id="equipoJ" value="#{jugadorBean.idEquipo}"
+										required="true" requiredMessage="Seleccione un equipo.">
+										<f:selectItem itemLabel="- Seleccione un equipo -"
+											itemValue="0" noSelectionOption="true" />
+										<f:selectItems value="#{jugadorBean.equipos}" var="equipo"
+											itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
+									</p:selectOneMenu>
+									<p:message for="equipoJ" />
+								</div>
+
+								<div class="btn-primario">
+									<p:commandButton value="Registrar jugador" icon="pi pi-plus"
+										action="#{jugadorBean.crear}"
+										update="formCrearJugador panelTabla" />
+								</div>
+
+								<h:panelGroup rendered="#{not empty jugadorBean.mensaje}">
+									<div
+										class="gt-msg #{jugadorBean.mensaje.startsWith('Error') or jugadorBean.mensaje.startsWith('Ya existe') or jugadorBean.mensaje.startsWith('Debe') ? 'error' : ''}">
+										#{jugadorBean.mensaje}</div>
+								</h:panelGroup>
+
+							</h:form>
+						</h:panelGroup>
+
+					</div>
+				</div>
+			</div>
+
+			<!-- COLUMNA DERECHA: Tabla jugadores -->
 			<div class="gt-card">
 				<div class="gt-card-header">
-					<span>➕</span> Registrar jugador
+					<span class="icon">👤</span> Jugadores del equipo
 				</div>
-				<div class="gt-card-body">
+				<div class="gt-card-body no-pad">
+					<h:panelGroup id="panelTabla" layout="block">
 
-					<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-						<div class="gt-aviso">
-							<div class="aviso-icon">⚠️</div>
-							<p>No hay ningún torneo activo seleccionado.</p>
-							<br />
-							<h:link outcome="index">← Volver al inicio</h:link>
-						</div>
-					</h:panelGroup>
-
-					<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
-						<h:form id="formCrearJugador">
-
-							<div class="gt-field">
-								<label for="nombreJ">Nombre</label>
-								<p:inputText id="nombreJ" value="#{jugadorBean.nombre}"
-									placeholder="Ej: Kylian" required="true"
-									requiredMessage="El nombre es obligatorio." maxlength="100" />
-								<p:message for="nombreJ" />
-							</div>
-
-							<div class="gt-field">
-								<label for="apellidoJ">Apellido</label>
-								<p:inputText id="apellidoJ" value="#{jugadorBean.apellido}"
-									placeholder="Ej: Mbappé" required="true"
-									requiredMessage="El apellido es obligatorio." maxlength="100" />
-								<p:message for="apellidoJ" />
-							</div>
-
-							<div class="gt-field">
-								<label for="camisetaJ">Número de camiseta</label>
-								<p:inputText id="camisetaJ"
-									value="#{jugadorBean.numeroCamiseta}" placeholder="1 - 99"
-									required="true"
-									requiredMessage="El número de camiseta es obligatorio." />
-								<p:message for="camisetaJ" />
-							</div>
-
-							<div class="gt-field">
-								<label for="posicionJ">Posición</label>
-								<p:selectOneMenu id="posicionJ" value="#{jugadorBean.posicion}"
-									required="true" requiredMessage="Seleccione una posición.">
-									<f:selectItem itemLabel="— Seleccione —" itemValue=""
-										noSelectionOption="true" />
-									<f:selectItem itemLabel="Portero" itemValue="Portero" />
-									<f:selectItem itemLabel="Defensa" itemValue="Defensa" />
-									<f:selectItem itemLabel="Mediocampista"
-										itemValue="Mediocampista" />
-									<f:selectItem itemLabel="Delantero" itemValue="Delantero" />
-								</p:selectOneMenu>
-								<p:message for="posicionJ" />
-							</div>
-
-							<div class="gt-field">
-								<label for="equipoJ">Equipo</label>
-								<p:selectOneMenu id="equipoJ" value="#{jugadorBean.idEquipo}"
-									required="true" requiredMessage="Seleccione un equipo.">
-									<f:selectItem itemLabel="- Seleccione un equipo -"
-										itemValue="0" noSelectionOption="true" />
-									<f:selectItems value="#{jugadorBean.equipos}" var="equipo"
-										itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
-								</p:selectOneMenu>
-								<p:message for="equipoJ" />
-							</div>
-
-							<div class="btn-crear">
-								<p:commandButton value="Registrar jugador" icon="pi pi-plus"
-									action="#{jugadorBean.crear}"
-									update="formCrearJugador panelTabla" />
-							</div>
-
-							<h:panelGroup rendered="#{not empty jugadorBean.mensaje}">
-								<div
-									class="gt-msg #{jugadorBean.mensaje.startsWith('Error') or jugadorBean.mensaje.startsWith('Ya existe') or jugadorBean.mensaje.startsWith('Debe') ? 'error' : ''}">
-									#{jugadorBean.mensaje}</div>
-							</h:panelGroup>
-
-						</h:form>
-					</h:panelGroup>
-
-				</div>
-			</div>
-		</div>
-
-		<!-- ── Columna derecha: Tabla de jugadores ── -->
-		<div class="gt-card">
-			<div class="gt-card-header">
-				<span>📋</span> Jugadores del equipo
-			</div>
-			<div class="gt-card-body" style="padding: 0;">
-				<h:panelGroup id="panelTabla" layout="block">
-					<div
-						style="padding: 16px; border-bottom: 1px solid var(--gris-borde); background: #f0f9f3;">
-						<h:form id="formFiltro">
-							<div style="display: flex; align-items: center; gap: 12px;">
-								<label
-									style="font-size: 0.78rem; font-weight: 700; color: var(--verde-osc); text-transform: uppercase; white-space: nowrap;">
-									Ver equipo: </label>
+						<div class="gt-filtro-bar">
+							<h:form id="formFiltro"
+								style="display:flex; align-items:center; gap:12px; width:100%;">
+								<label>Ver equipo:</label>
 								<p:selectOneMenu value="#{jugadorBean.idEquipoFiltro}"
-									style="flex:1;" rendered="#{torneoBean.torneoActivo != null}">
+									style="flex:1; min-width:220px;"
+									rendered="#{torneoBean.torneoActivo != null}">
 									<f:selectItem itemLabel="— Seleccione un equipo —"
 										itemValue="0" noSelectionOption="true" />
 									<f:selectItems value="#{jugadorBean.equipos}" var="equipo"
 										itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
 									<p:ajax update="panelTabla" />
 								</p:selectOneMenu>
-							</div>
-						</h:form>
-					</div>
-					<div class="gt-table-wrap">
-						<h:form id="formJugadores">
-							<p:dataTable value="#{jugadorBean.jugadoresPorEquipo}" var="j"
-								emptyMessage="Selecciona un equipo para ver sus jugadores."
-								rendered="#{torneoBean.torneoActivo != null}">
+							</h:form>
+						</div>
 
-								<p:column headerText="#" style="width:60px; text-align:center;">
-									<span class="num-camiseta">#{j.numeroCamiseta}</span>
-								</p:column>
+						<div class="gt-table-wrap">
+							<h:form id="formJugadores">
+								<p:dataTable value="#{jugadorBean.jugadoresPorEquipo}" var="j"
+									emptyMessage="Selecciona un equipo para ver sus jugadores."
+									rendered="#{torneoBean.torneoActivo != null}">
 
-								<p:column headerText="Jugador" style="min-width:150px;">
-									<h:outputText value="#{j.nombre} #{j.apellido}"
-										style="font-weight:600;" />
-								</p:column>
+									<p:column headerText="#" style="width:60px; text-align:center;">
+										<span class="badge-camiseta">#{j.numeroCamiseta}</span>
+									</p:column>
 
-								<p:column headerText="Posición"
-									style="width:130px; text-align:center;">
-									<span
-										class="posicion-badge
-                                        #{j.posicion == 'Portero' ? 'pos-portero' :
-                                          j.posicion == 'Defensa' ? 'pos-defensa' :
-                                          j.posicion == 'Mediocampista' ? 'pos-mediocampista' :
-                                          'pos-delantero'}">
-										#{j.posicion} </span>
-								</p:column>
+									<p:column headerText="Jugador" style="min-width:150px;">
+										<h:outputText value="#{j.nombre} #{j.apellido}"
+											style="font-weight:600;" />
+									</p:column>
 
-								<p:column headerText="Estado"
-									style="width:90px; text-align:center;">
-									<h:panelGroup rendered="#{j.activo}">
-										<span class="activo-badge">Activo</span>
-									</h:panelGroup>
-									<h:panelGroup rendered="#{!j.activo}">
-										<span class="inactivo-badge">Inactivo</span>
-									</h:panelGroup>
-								</p:column>
+									<p:column headerText="Posición"
+										style="width:140px; text-align:center;">
+										<span
+											class="badge-pos
+                                            #{j.posicion == 'Portero'       ? 'badge-portero' :
+                                              j.posicion == 'Defensa'       ? 'badge-defensa' :
+                                              j.posicion == 'Mediocampista' ? 'badge-mediocampista' :
+                                              'badge-delantero'}">
+											#{j.posicion} </span>
+									</p:column>
 
-								<p:column headerText="Acción"
-									style="width:110px; text-align:center;">
-									<div class="btn-desactivar">
-										<p:commandButton value="Desactivar" icon="pi pi-ban"
-											action="#{jugadorBean.desactivar(j.id)}"
-											update="panelTabla formCrearJugador" rendered="#{j.activo}">
-											<p:confirm header="¿Desactivar jugador?"
-												message="#{j.nombre} #{j.apellido} será marcado como inactivo. ¿Continuar?"
-												icon="pi pi-exclamation-triangle" />
-										</p:commandButton>
+									<p:column headerText="Estado"
+										style="width:90px; text-align:center;">
+										<h:panelGroup rendered="#{j.activo}">
+											<span class="badge-activo">Activo</span>
+										</h:panelGroup>
+										<h:panelGroup rendered="#{!j.activo}">
+											<span class="badge-inactivo">Inactivo</span>
+										</h:panelGroup>
+									</p:column>
+
+									<p:column headerText="Acción"
+										style="width:110px; text-align:center;">
+										<div class="btn-desactivar">
+											<p:commandButton value="Desactivar" icon="pi pi-ban"
+												action="#{jugadorBean.desactivar(j.id)}"
+												update="panelTabla formCrearJugador" rendered="#{j.activo}">
+												<p:confirm header="¿Desactivar jugador?"
+													message="#{j.nombre} #{j.apellido} será marcado como inactivo. ¿Continuar?"
+													icon="pi pi-exclamation-triangle" />
+											</p:commandButton>
+										</div>
+									</p:column>
+
+								</p:dataTable>
+
+								<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+									<div class="gt-aviso">
+										<div class="aviso-icon">👤</div>
+										<p>Selecciona un torneo en el inicio para ver jugadores.</p>
 									</div>
-								</p:column>
+								</h:panelGroup>
 
-							</p:dataTable>
+							</h:form>
+						</div>
 
-							<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-								<div class="gt-aviso">
-									<div class="aviso-icon">👤</div>
-									<p>Selecciona un torneo en el inicio para ver jugadores.</p>
-								</div>
-							</h:panelGroup>
-
-						</h:form>
-					</div>
-				</h:panelGroup>
+					</h:panelGroup>
+				</div>
 			</div>
-		</div>
 
+		</div>
 	</div>
 
+	<!-- FOOTER -->
 	<div class="gt-footer">GoalTrack Champions · Universidad
 		Distrital FJSC · Bases de Datos Avanzada 2026 · Pedro David Suárez
 		Rincón &amp; Erick Mauricio Farfán Díaz</div>

@@ -9,394 +9,193 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GoalTrack Champions — Grupos</title>
-
+    <h:outputStylesheet library="css" name="estilo.css" />
     <style>
-        :root {
-            --verde:      #1a7f3c;
-            --verde-osc:  #145f2d;
-            --dorado:     #c9a84c;
-            --dorado-cl:  #e8c96a;
-            --gris-fondo: #f4f6f4;
-            --gris-borde: #d0d8d0;
-            --texto:      #1c2b1c;
-            --texto-cl:   #4a5e4a;
-            --blanco:     #ffffff;
-            --rojo:       #c0392b;
-            --sombra:     0 2px 12px rgba(26,127,60,0.10);
+        .ui-datatable tbody tr,
+        .ui-datatable tbody tr.ui-datatable-even,
+        .ui-datatable tbody tr.ui-datatable-odd { background: #111920 !important; }
+
+        .ui-datatable tbody tr td,
+        .ui-datatable tbody tr.ui-datatable-even td,
+        .ui-datatable tbody tr.ui-datatable-odd td {
+            background: #111920 !important;
+            color: #e2e8f0 !important;
+            border-color: #1a2535 !important;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            background: var(--gris-fondo);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--texto);
-            min-height: 100vh;
-        }
-
-        .gt-header {
-            background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde) 60%, #2e9d50 100%);
-            padding: 0;
-            border-bottom: 4px solid var(--dorado);
-        }
-        .gt-header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px 32px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        .gt-logo {
-            width: 60px;
-            height: 60px;
-            background: var(--dorado);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            flex-shrink: 0;
-            box-shadow: 0 0 0 4px rgba(201,168,76,0.3);
-        }
-        .gt-title-block h1 {
-            color: var(--blanco);
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            line-height: 1.1;
-        }
-        .gt-title-block span {
-            color: var(--dorado-cl);
-            font-size: 0.85rem;
-            font-weight: 400;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .gt-activo-bar {
-            background: var(--dorado);
-            padding: 10px 32px;
-        }
-        .gt-activo-bar-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--verde-osc);
-        }
-        .gt-activo-nombre { font-size: 1rem; font-weight: 700; }
-        .gt-badge {
-            background: var(--verde-osc);
-            color: var(--dorado-cl);
-            border-radius: 20px;
-            padding: 2px 12px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-
-        .gt-breadcrumb {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 16px 32px 0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.82rem;
-            color: var(--texto-cl);
-        }
-        .gt-breadcrumb a {
-            color: var(--verde);
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .gt-breadcrumb a:hover { text-decoration: underline; }
-
-        .gt-main {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 24px 32px 32px;
-            display: grid;
-            grid-template-columns: 340px 1fr;
-            gap: 28px;
-        }
-
-        .gt-card {
-            background: var(--blanco);
-            border-radius: 12px;
-            box-shadow: var(--sombra);
-            border: 1px solid var(--gris-borde);
-            overflow: hidden;
-        }
-        .gt-card-header {
-            background: var(--verde);
-            color: var(--blanco);
-            padding: 14px 20px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .gt-card-body { padding: 22px; }
-
-        .gt-field { margin-bottom: 16px; }
-        .gt-field label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--texto-cl);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-        }
-        .gt-field .ui-inputtext {
-            width: 100% !important;
-            border: 1.5px solid var(--gris-borde) !important;
-            border-radius: 7px !important;
-            padding: 9px 12px !important;
-            font-size: 0.9rem !important;
-        }
-        .gt-field .ui-inputtext:focus {
-            border-color: var(--verde) !important;
-            box-shadow: 0 0 0 3px rgba(26,127,60,0.12) !important;
-            outline: none !important;
-        }
-
-        .btn-crear .ui-button {
-            background: var(--verde) !important;
-            border-color: var(--verde) !important;
-            border-radius: 8px !important;
-            font-weight: 700 !important;
-            width: 100%;
-            padding: 10px !important;
-            font-size: 0.88rem !important;
-        }
-        .btn-crear .ui-button:hover {
-            background: var(--verde-osc) !important;
-            border-color: var(--verde-osc) !important;
-        }
-
-        .gt-msg {
-            margin-top: 14px;
-            padding: 10px 14px;
-            border-radius: 7px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            background: #e8f5e9;
-            color: var(--verde-osc);
-            border-left: 4px solid var(--verde);
-        }
-        .gt-msg.error {
-            background: #fdecea;
-            color: var(--rojo);
-            border-left-color: var(--rojo);
-        }
-
-        .gt-aviso {
-            padding: 32px;
-            text-align: center;
-            color: var(--texto-cl);
-            font-size: 0.9rem;
-        }
-        .gt-aviso .aviso-icon { font-size: 2.5rem; margin-bottom: 12px; }
-        .gt-aviso a {
-            color: var(--verde);
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .gt-table-wrap { overflow-x: auto; }
-
-        .ui-datatable thead th {
-            background: var(--verde-osc) !important;
-            color: var(--blanco) !important;
-            font-size: 0.75rem !important;
-            font-weight: 700 !important;
-            text-transform: uppercase !important;
-            letter-spacing: 0.5px !important;
-            padding: 10px 14px !important;
-            border: none !important;
-        }
-        .ui-datatable tbody tr td {
-            font-size: 0.88rem !important;
-            padding: 10px 14px !important;
-            border-color: var(--gris-borde) !important;
-            vertical-align: middle !important;
-        }
-        .ui-datatable tbody tr:hover td {
-            background: #f0f9f3 !important;
-        }
-
-        .grupo-chip {
-            display: inline-block;
-            background: var(--verde);
-            color: var(--blanco);
-            border-radius: 20px;
-            padding: 3px 14px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .gt-footer {
-            text-align: center;
-            padding: 24px;
-            font-size: 0.78rem;
-            color: var(--texto-cl);
-            border-top: 1px solid var(--gris-borde);
-            margin-top: 20px;
-        }
-
-        @media (max-width: 900px) {
-            .gt-main { grid-template-columns: 1fr; padding: 16px; }
-            .gt-breadcrumb { padding: 12px 16px 0; }
-        }
+        .ui-datatable tbody tr.ui-state-highlight td { background: rgba(34,197,94,0.07) !important; }
+        .ui-datatable tbody tr:hover td { background: rgba(34,197,94,0.04) !important; }
     </style>
 </h:head>
 
 <h:body>
 
+    <!-- HEADER -->
     <div class="gt-header">
         <div class="gt-header-inner">
-            <div class="gt-logo">⚽</div>
+            <div class="gt-logo">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+                    <path d="M24 4L6 13v12c0 10.5 7.7 20.3 18 22.7C35.3 45.3 43 35.5 43 25V13L24 4z"
+                          fill="#16a34a" stroke="#22c55e" stroke-width="1.5"/>
+                    <circle cx="24" cy="24" r="9" fill="#0d2b0d" stroke="#22c55e" stroke-width="1.2"/>
+                    <polygon points="24,16 26,22 32,22 27,26 29,32 24,28 19,32 21,26 16,22 22,22"
+                             fill="#22c55e"/>
+                </svg>
+            </div>
             <div class="gt-title-block">
-                <h1>GoalTrack Champions</h1>
-                <span>Sistema de Gestión de Torneos de Fútbol</span>
+                <h1><span class="verde">Goal</span>Track Champions</h1>
+                <p>Sistema de Gestión de Torneos de Fútbol</p>
+            </div>
+            <div class="gt-user-block">
+                <div class="gt-avatar">
+                    <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <circle cx="18" cy="18" r="18" fill="#1c2230"/>
+                        <circle cx="18" cy="14" r="6" fill="#475569"/>
+                        <ellipse cx="18" cy="30" rx="10" ry="7" fill="#475569"/>
+                    </svg>
+                </div>
+                <div class="gt-user-info">
+                    <span class="gt-user-name">Administrador</span>
+                    <span class="gt-user-role">Administrador</span>
+                </div>
+                <span class="gt-user-chevron">&#8964;</span>
             </div>
         </div>
     </div>
 
+    <!-- TORNEO ACTIVO -->
     <div class="gt-activo-bar">
         <div class="gt-activo-bar-inner">
-            <span>🏆 Torneo activo:</span>
+            <span>Torneo activo:</span>
             <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
                 <span class="gt-activo-nombre">
                     #{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio}
                 </span>
-                <span class="gt-badge">#{torneoBean.torneoActivo.estado}</span>
+                <span class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
+                    #{torneoBean.torneoActivo.estado}
+                </span>
             </h:panelGroup>
             <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-                <span style="font-style:italic; font-weight:400;">Ninguno seleccionado</span>
+                <span style="font-style:italic; color:var(--texto-dim);">
+                    Ninguno seleccionado — haz clic en Activar
+                </span>
             </h:panelGroup>
         </div>
     </div>
 
+    <!-- BREADCRUMB -->
     <div class="gt-breadcrumb">
-        <h:link outcome="index">🏠 Inicio</h:link>
+        <h:link outcome="index">Inicio</h:link>
         <span>›</span>
-        <span style="font-weight:600; color: var(--verde);">🔠 Grupos</span>
+        <span class="current">Grupos</span>
     </div>
 
+    <!-- CONTENIDO -->
     <div class="gt-main">
+        <div class="gt-main-grid">
 
-        <div>
+            <!-- COLUMNA IZQUIERDA: Crear grupo -->
+            <div>
+                <div class="gt-card">
+                    <div class="gt-card-header verde-header">
+                        <span class="icon">+</span> Crear nuevo grupo
+                    </div>
+                    <div class="gt-card-body">
+
+                        <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+                            <div class="gt-aviso">
+                                <div class="aviso-icon">⚠️</div>
+                                <p>No hay ningún torneo activo seleccionado.</p>
+                                <br/>
+                                <h:link outcome="index">← Volver al inicio y seleccionar un torneo</h:link>
+                            </div>
+                        </h:panelGroup>
+
+                        <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
+                            <h:form id="formCrearGrupo">
+
+                                <div class="gt-field">
+                                    <label for="nombreGrupo">Nombre del grupo</label>
+                                    <p:inputText id="nombreGrupo"
+                                                 value="#{grupoBean.nombre}"
+                                                 placeholder="Ej: A, B, C..."
+                                                 required="true"
+                                                 requiredMessage="El nombre del grupo es obligatorio."
+                                                 maxlength="10" />
+                                    <p:message for="nombreGrupo" />
+                                </div>
+
+                                <div class="gt-info-box">
+                                    📌 Torneo: <strong>#{torneoBean.torneoActivo.nombre}
+                                    #{torneoBean.torneoActivo.anio}</strong>
+                                </div>
+
+                                <div class="btn-primario">
+                                    <p:commandButton value="Crear grupo"
+                                                     icon="pi pi-plus"
+                                                     action="#{grupoBean.crear}"
+                                                     update="formCrearGrupo formGrupos"
+                                                     resetValues="true" />
+                                </div>
+
+                                <h:panelGroup rendered="#{not empty grupoBean.mensaje}">
+                                    <div class="gt-msg #{grupoBean.mensaje.startsWith('Error') or grupoBean.mensaje.startsWith('Seleccione') ? 'error' : ''}">
+                                        #{grupoBean.mensaje}
+                                    </div>
+                                </h:panelGroup>
+
+                            </h:form>
+                        </h:panelGroup>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: Tabla de grupos -->
             <div class="gt-card">
                 <div class="gt-card-header">
-                    <span>➕</span> Crear nuevo grupo
+                    <span class="icon">🔠</span> Grupos del torneo
                 </div>
-                <div class="gt-card-body">
+                <div class="gt-card-body no-pad">
+                    <div class="gt-table-wrap">
+                        <h:form id="formGrupos">
+                            <p:dataTable value="#{grupoBean.grupos}"
+                                         var="g"
+                                         emptyMessage="No hay grupos registrados para este torneo."
+                                         rendered="#{torneoBean.torneoActivo != null}">
 
-                    <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-                        <div class="gt-aviso">
-                            <div class="aviso-icon">⚠️</div>
-                            <p>No hay ningún torneo activo seleccionado.</p>
-                            <br/>
-                            <h:link outcome="index">← Volver al inicio y seleccionar un torneo</h:link>
-                        </div>
-                    </h:panelGroup>
+                                <p:column headerText="Grupo" style="width:100px; text-align:center;">
+                                    <span class="badge-grupo">#{g.nombre}</span>
+                                </p:column>
 
-                    <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
-                        <h:form id="formCrearGrupo">
+                                <p:column headerText="Torneo">
+                                    <h:outputText value="#{torneoBean.torneoActivo.nombre}
+                                        #{torneoBean.torneoActivo.anio}" />
+                                </p:column>
 
-                            <div class="gt-field">
-                                <label for="nombreGrupo">Nombre del grupo</label>
-                                <p:inputText id="nombreGrupo"
-                                             value="#{grupoBean.nombre}"
-                                             placeholder="Ej: A, B, C..."
-                                             required="true"
-                                             requiredMessage="El nombre del grupo es obligatorio."
-                                             maxlength="10" />
-                                <p:message for="nombreGrupo" />
-                            </div>
+                                <p:column headerText="ID" style="width:60px; text-align:center;">
+                                    <h:outputText value="#{g.id}"
+                                                  style="color:var(--texto-dim); font-size:0.82rem;" />
+                                </p:column>
 
-                            <div style="margin-bottom:16px; padding:10px 14px;
-                                        background:#f0f9f3; border-radius:7px;
-                                        font-size:0.82rem; color:var(--texto-cl);">
-                                📌 Torneo: <strong>#{torneoBean.torneoActivo.nombre}
-                                #{torneoBean.torneoActivo.anio}</strong>
-                            </div>
+                            </p:dataTable>
 
-                            <div class="btn-crear">
-                                <p:commandButton value="Crear grupo"
-                                                 icon="pi pi-plus"
-                                                 action="#{grupoBean.crear}"
-                                                 update="formCrearGrupo formGrupos"
-                                                 resetValues="true" />
-                            </div>
-
-                            <h:panelGroup rendered="#{not empty grupoBean.mensaje}">
-                                <div class="gt-msg #{grupoBean.mensaje.startsWith('Error') or grupoBean.mensaje.startsWith('Seleccione') ? 'error' : ''}">
-                                    #{grupoBean.mensaje}
+                            <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+                                <div class="gt-aviso">
+                                    <div class="aviso-icon">🔠</div>
+                                    <p>Selecciona un torneo en el inicio para ver sus grupos.</p>
                                 </div>
                             </h:panelGroup>
 
                         </h:form>
-                    </h:panelGroup>
-
+                    </div>
                 </div>
             </div>
+
         </div>
-
-        <div class="gt-card">
-            <div class="gt-card-header">
-                <span>📋</span> Grupos del torneo
-            </div>
-            <div class="gt-card-body" style="padding:0;">
-                <div class="gt-table-wrap">
-                    <h:form id="formGrupos">
-                        <p:dataTable value="#{grupoBean.grupos}"
-                                     var="g"
-                                     emptyMessage="No hay grupos registrados para este torneo."
-                                     rendered="#{torneoBean.torneoActivo != null}">
-
-                            <p:column headerText="Grupo" style="width:100px; text-align:center;">
-                                <span class="grupo-chip">#{g.nombre}</span>
-                            </p:column>
-
-                            <p:column headerText="Torneo">
-                                <h:outputText value="#{torneoBean.torneoActivo.nombre}
-                                    #{torneoBean.torneoActivo.anio}" />
-                            </p:column>
-
-                            <p:column headerText="ID" style="width:60px; text-align:center;">
-                                <h:outputText value="#{g.id}"
-                                              style="color:var(--texto-cl); font-size:0.82rem;" />
-                            </p:column>
-
-                        </p:dataTable>
-
-                        <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-                            <div class="gt-aviso">
-                                <div class="aviso-icon">🔠</div>
-                                <p>Selecciona un torneo en el inicio para ver sus grupos.</p>
-                            </div>
-                        </h:panelGroup>
-
-                    </h:form>
-                </div>
-            </div>
-        </div>
-
     </div>
 
+    <!-- FOOTER -->
     <div class="gt-footer">
         GoalTrack Champions · Universidad Distrital FJSC · Bases de Datos Avanzada 2026 ·
         Pedro David Suárez Rincón &amp; Erick Mauricio Farfán Díaz
