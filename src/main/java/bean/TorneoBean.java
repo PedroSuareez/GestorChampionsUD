@@ -18,6 +18,7 @@ public class TorneoBean implements Serializable {
     private Integer anio;
     private Integer cantidadEquiposPorGrupo;
     private String mensaje;
+    private Integer numeroGrupos;
 
     private Torneo torneoActivo;
 
@@ -30,21 +31,30 @@ public class TorneoBean implements Serializable {
             mensaje = "El nombre es obligatorio.";
             return;
         }
-        if (anio == null || anio < 2000 || anio > 2100) {
+        if (anio == null || anio < 2025 || anio > 2099) {
             mensaje = "El año no es válido.";
             return;
         }
-        if (cantidadEquiposPorGrupo == null || cantidadEquiposPorGrupo <= 0) {
-            mensaje = "La cantidad de equipos por grupo debe ser mayor que 0.";
+        if (cantidadEquiposPorGrupo == null || cantidadEquiposPorGrupo < 2 || cantidadEquiposPorGrupo > 4) {
+            mensaje = "Los equipos por grupo deben ser entre 2 y 4.";
             return;
         }
-        String error = service.crear(nombre, anio, cantidadEquiposPorGrupo, formatoEliminatoria);
+        if (numeroGrupos == null || numeroGrupos < 2 || numeroGrupos > 8) {
+            mensaje = "El número de grupos debe ser entre 2 y 8.";
+            return;
+        }
+        if (formatoEliminatoria == null || formatoEliminatoria.trim().isEmpty()) {
+            mensaje = "Seleccione un formato de eliminatoria.";
+            return;
+        }
+        String error = service.crear(nombre, anio, cantidadEquiposPorGrupo, numeroGrupos, formatoEliminatoria);
         if (error != null) {
             mensaje = error;
             return;
         }
         mensaje = "Torneo creado correctamente.";
         formatoEliminatoria = null;
+        numeroGrupos = null;
     }
 
     public void seleccionar(Torneo t) {
@@ -111,4 +121,6 @@ public class TorneoBean implements Serializable {
     public void setTorneoActivo(Torneo t) {
         this.torneoActivo = t;
     }
+    public Integer getNumeroGrupos() { return numeroGrupos; }
+    public void setNumeroGrupos(Integer n) { this.numeroGrupos = n; }
 }

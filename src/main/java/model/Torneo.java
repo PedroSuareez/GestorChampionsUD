@@ -7,6 +7,7 @@ public class Torneo {
 	private String estado;
 	private Integer cantidadEquiposPorGrupo;
 	private String formatoEliminatoria;
+	private Integer numeroGrupos;
 
 	
 	public Torneo() {
@@ -69,5 +70,7 @@ public class Torneo {
 	public void setFormatoEliminatoria(String f) {
 	    this.formatoEliminatoria = f;
 	}
+	public Integer getNumeroGrupos() { return numeroGrupos; }
+	public void setNumeroGrupos(Integer n) { this.numeroGrupos = n; }
 	
 }

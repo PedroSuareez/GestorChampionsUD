@@ -11,8 +11,7 @@ public class TorneoRepository {
 
     public List<Torneo> listarTodos() {
         List<Torneo> lista = new ArrayList<>();
-        String sql = "SELECT id, nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria FROM Torneo ORDER BY anio DESC";
-        try (Connection con = Conexion.obtener();
+        String sql = "SELECT id, nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria, numero_grupos FROM Torneo ORDER BY anio DESC";        try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
@@ -26,8 +25,7 @@ public class TorneoRepository {
     }
 
     public Torneo buscarPorId(int id) {
-    	String sql = "SELECT id, nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria FROM Torneo WHERE id = ?";
-
+    	String sql = "SELECT id, nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria, numero_grupos FROM Torneo WHERE id = ?";
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -42,16 +40,16 @@ public class TorneoRepository {
     }
 
     public boolean insertar(Torneo t) {
-    	String sql = "INSERT INTO Torneo (nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria) VALUES (?, ?, ?, ?, ?)";
-
+    	String sql = "INSERT INTO Torneo (nombre, anio, estado, cantidad_equipos_por_grupo, formato_eliminatoria, numero_grupos) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setString(1, t.getNombre());
-            ps.setInt(2, t.getAnio());
-            ps.setString(3, t.getEstado());
-            ps.setObject(4, t.getCantidadEquiposPorGrupo());
-            ps.setString(5, t.getFormatoEliminatoria() != null ? t.getFormatoEliminatoria() : "CLASICO");
+        	ps.setString(1, t.getNombre());
+        	ps.setInt(2, t.getAnio());
+        	ps.setString(3, t.getEstado());
+        	ps.setObject(4, t.getCantidadEquiposPorGrupo());
+        	ps.setString(5, t.getFormatoEliminatoria() != null ? t.getFormatoEliminatoria() : "CLASICO");
+        	ps.setObject(6, t.getNumeroGrupos());
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
@@ -85,6 +83,7 @@ public class TorneoRepository {
         );
         t.setCantidadEquiposPorGrupo((Integer) rs.getObject("cantidad_equipos_por_grupo"));
         t.setFormatoEliminatoria(rs.getString("formato_eliminatoria"));
+        t.setNumeroGrupos((Integer) rs.getObject("numero_grupos"));
         return t;
     }
     public boolean actualizarFormato(int id, String formato) {

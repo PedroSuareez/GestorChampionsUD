@@ -19,19 +19,23 @@ public class TorneoService {
     }
 
     // ── Crear torneo (Regla 15 — campos obligatorios) ─────────
-    public String crear(String nombre, int anio, int cantidadEquiposPorGrupo, String formato) {
+    public String crear(String nombre, int anio, int cantidadEquiposPorGrupo, int numeroGrupos, String formato) {
         if (nombre == null || nombre.trim().isEmpty())
             return "El nombre del torneo es obligatorio.";
-        if (anio < 2000 || anio > 2100)
+        if (anio < 2025 || anio > 2099)
             return "El año del torneo no es válido.";
-        if (cantidadEquiposPorGrupo <= 0)
-            return "La cantidad de equipos por grupo debe ser mayor que 0.";
+        if (cantidadEquiposPorGrupo < 2 || cantidadEquiposPorGrupo > 4)
+            return "Los equipos por grupo deben ser entre 2 y 4.";
+        if (numeroGrupos < 2 || numeroGrupos > 8)
+            return "El número de grupos debe ser entre 2 y 8.";
         if (formato == null || formato.trim().isEmpty())
             return "Debe seleccionar un formato de eliminatoria.";
 
         Torneo t = new Torneo(0, nombre.trim(), anio, "Activo");
         t.setCantidadEquiposPorGrupo(cantidadEquiposPorGrupo);
+        t.setNumeroGrupos(numeroGrupos);
         t.setFormatoEliminatoria(formato);
+
         boolean ok = repo.insertar(t);
         return ok ? null : "Error al guardar el torneo.";
     }
