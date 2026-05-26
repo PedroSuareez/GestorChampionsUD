@@ -132,20 +132,22 @@
 							</div>
 
 							<div class="gt-field">
-								<label for="numGrupos"> Número de grupos <span
-									style="font-size: 0.72rem; color: var(--texto-dim); font-weight: 400; margin-left: 6px;">
-										(mín. 2 · máx. 8 · recomendado: 4) </span>
-								</label>
-								<p:inputText id="numGrupos" value="#{torneoBean.numeroGrupos}"
-									placeholder="Ej: 4" required="true"
-									requiredMessage="El número de grupos es obligatorio."
-									converterMessage="Debe ser un número entero."
-									validatorMessage="Debe ser entre 2 y 8 grupos.">
-									<f:convertNumber integerOnly="true" />
-									<f:validateLongRange minimum="2" maximum="8" />
-								</p:inputText>
+								<label for="numGrupos">Número de grupos</label>
+								<p:selectOneMenu id="numGrupos"
+									value="#{torneoBean.numeroGrupos}" required="true"
+									requiredMessage="Seleccione el número de grupos."
+									style="width:100%;">
+									<f:selectItem itemLabel="— Seleccione —" itemValue="#{null}"
+										noSelectionOption="true" />
+									<f:selectItem itemLabel="2 grupos → Semifinal directa"
+										itemValue="2" />
+									<f:selectItem itemLabel="4 grupos → Cuartos de final"
+										itemValue="4" />
+									<f:selectItem itemLabel="8 grupos → Octavos de final"
+										itemValue="8" />
+								</p:selectOneMenu>
 								<p:message for="numGrupos" />
-							</div>
+							</div>>
 
 							<div class="gt-field">
 								<label for="cantGrupo"> Equipos por grupo <span
@@ -162,29 +164,6 @@
 									<f:validateLongRange minimum="2" maximum="4" />
 								</p:inputText>
 								<p:message for="cantGrupo" />
-							</div>
-
-							<div class="gt-field">
-								<label for="formato">Formato de eliminatoria</label>
-								<p:selectOneMenu id="formato"
-									value="#{torneoBean.formatoEliminatoria}" required="true"
-									requiredMessage="Seleccione un formato de eliminatoria."
-									style="width:100%;">
-									<f:selectItem itemLabel="— Seleccione —" itemValue=""
-										noSelectionOption="true" />
-									<f:selectItem
-										itemLabel="Clásico (1°A vs 2°E, cruces entre mitades)"
-										itemValue="CLASICO" />
-									<f:selectItem
-										itemLabel="Directo (1°A vs 2°B, pares consecutivos)"
-										itemValue="DIRECTO" />
-									<f:selectItem
-										itemLabel="Aleatorio (sorteo aleatorio de cruces)"
-										itemValue="ALEATORIO" />
-									<f:selectItem itemLabel="Por ranking (mejor 1° vs peor 2°)"
-										itemValue="RANKING" />
-								</p:selectOneMenu>
-								<p:message for="formato" />
 							</div>
 
 							<div class="btn-primario">
@@ -331,13 +310,6 @@
 										class="gt-badge #{t.estado == 'Finalizado' ? 'finalizado' : ''}">
 										#{t.estado} </span>
 								</p:column>
-
-								<p:column headerText="Formato"
-									style="width:100px; text-align:center;">
-									<h:outputText value="#{t.formatoEliminatoria}"
-										style="font-size:0.78rem; color:var(--texto-sec);" />
-								</p:column>
-
 								<p:column headerText="Seleccionar"
 									style="width:120px; text-align:center;">
 									<div class="btn-seleccionar">

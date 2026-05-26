@@ -102,5 +102,19 @@ public class GrupoRepository {
             return false;
         }
     }
+    public int contarPorTorneo(int idTorneo) {
+        String sql = "SELECT COUNT(*) FROM Grupo WHERE id_torneo = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+    
     
 }

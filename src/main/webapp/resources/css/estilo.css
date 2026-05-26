@@ -1299,3 +1299,33 @@ input.ui-datepicker-trigger-only,
     color: #000 !important;
     font-weight: 700 !important;
 }
+
+
+/* ── DIALOG SCROLL ───────────────────────────────────────────── */
+.ui-dialog .ui-dialog-content {
+    overflow-y: auto !important;
+    max-height: 70vh !important;
+}
+
+
+/* ── MENSAJE EN DIALOG ───────────────────────────────────────── */
+.ui-dialog .gt-msg {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--verde-dim);
+    color: var(--verde-cl);
+    border-left: 3px solid var(--verde);
+}
+
+.ui-dialog .gt-msg.error {
+    background: var(--rojo-dim) !important;
+    color: #fca5a5 !important;
+    border-left-color: var(--rojo) !important;
+}
+

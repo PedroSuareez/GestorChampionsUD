@@ -138,6 +138,18 @@ public class EquipoRepository {
 	    return false;
 	}
 	
+	public boolean reactivar(int id) {
+	    String sql = "UPDATE Equipo SET activo = 1 WHERE id = ?";
+	    try (Connection con = Conexion.obtener();
+	         PreparedStatement ps = con.prepareStatement(sql)) {
+	        ps.setInt(1, id);
+	        return ps.executeUpdate() > 0;
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        return false;
+	    }
+	}
+	
 	
 	/*
 	 * // ── Mapear ResultSet → Equipo ───────────────────────────── private Equipo

@@ -120,4 +120,16 @@ public class JugadorRepository {
         return null;
     }
     
+    public boolean reactivar(int id) {
+        String sql = "UPDATE Jugador SET activo = 1 WHERE id = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
 }

@@ -19,23 +19,18 @@ public class TorneoService {
     }
 
     // ── Crear torneo (Regla 15 — campos obligatorios) ─────────
-    public String crear(String nombre, int anio, int cantidadEquiposPorGrupo, int numeroGrupos, String formato) {
+    public String crear(String nombre, int anio, int cantidadEquiposPorGrupo, Integer numeroGrupos) {
         if (nombre == null || nombre.trim().isEmpty())
             return "El nombre del torneo es obligatorio.";
         if (anio < 2025 || anio > 2099)
             return "El año del torneo no es válido.";
         if (cantidadEquiposPorGrupo < 2 || cantidadEquiposPorGrupo > 4)
             return "Los equipos por grupo deben ser entre 2 y 4.";
-        if (numeroGrupos < 2 || numeroGrupos > 8)
-            return "El número de grupos debe ser entre 2 y 8.";
-        if (formato == null || formato.trim().isEmpty())
-            return "Debe seleccionar un formato de eliminatoria.";
-
+        if (numeroGrupos == null || (numeroGrupos != 2 && numeroGrupos != 4 && numeroGrupos != 8))
+            return "El número de grupos debe ser 2, 4 u 8.";
         Torneo t = new Torneo(0, nombre.trim(), anio, "Activo");
         t.setCantidadEquiposPorGrupo(cantidadEquiposPorGrupo);
         t.setNumeroGrupos(numeroGrupos);
-        t.setFormatoEliminatoria(formato);
-
         boolean ok = repo.insertar(t);
         return ok ? null : "Error al guardar el torneo.";
     }
@@ -51,16 +46,5 @@ public class TorneoService {
         boolean ok = repo.cambiarEstado(idTorneo, "Finalizado");
         return ok ? null : "Error al finalizar el torneo.";
     }
-    public String actualizarFormato(int idTorneo, String formato) {
-        if (formato == null || formato.trim().isEmpty())
-            return "El formato es obligatorio.";
-        List<String> validos = List.of("CLASICO", "DIRECTO", "ALEATORIO", "RANKING");
-        if (!validos.contains(formato))
-            return "Formato no válido.";
-        boolean ok = repo.actualizarFormato(idTorneo, formato);
-        return ok ? null : "Error al actualizar el formato.";
-    }
-    
-    List<String> validos = List.of("CLASICO", "DIRECTO", "ALEATORIO", "RANKING");
-    
+  
 }

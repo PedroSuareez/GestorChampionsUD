@@ -69,4 +69,11 @@ public class EquipoService {
         if (e1 == null || e2 == null) return false;
         return e1.getIdGrupo() == e2.getIdGrupo();
     }
+    public String reactivar(int id) {
+        Equipo e = equipoRepo.buscarPorId(id);
+        if (e == null) return "Equipo no encontrado.";
+        if (e.isActivo()) return "El equipo ya está activo.";
+        boolean ok = equipoRepo.reactivar(id);
+        return ok ? null : "Error al reactivar el equipo.";
+    }
 }

@@ -48,7 +48,7 @@ public class TorneoRepository {
         	ps.setInt(2, t.getAnio());
         	ps.setString(3, t.getEstado());
         	ps.setObject(4, t.getCantidadEquiposPorGrupo());
-        	ps.setString(5, t.getFormatoEliminatoria() != null ? t.getFormatoEliminatoria() : "CLASICO");
+        	ps.setNull(5, java.sql.Types.VARCHAR);//solo tendra clasico
         	ps.setObject(6, t.getNumeroGrupos());
             return ps.executeUpdate() > 0;
 

@@ -77,6 +77,11 @@ public class EquipoBean implements Serializable {
         }
         return mapa;
     }
+    
+    public void reactivar(int id) {
+        String error = equipoService.reactivar(id);
+        mensaje = (error == null) ? "Equipo reactivado correctamente." : "Error: " + error;
+    }
 
     // ── Getters ───────────────────────────────────────────────
     public String getNombre()  { return nombre; }

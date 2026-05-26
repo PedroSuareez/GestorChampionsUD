@@ -1,256 +1,283 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
-    xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui"
-    xmlns:c="jakarta.tags.core">
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui"
+	xmlns:c="jakarta.tags.core">
 
 <h:head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GoalTrack Champions — Equipos</title>
-    <h:outputStylesheet library="css" name="estilo.css" />
-    <style>
-        .ui-datatable tbody tr,
-        .ui-datatable tbody tr.ui-datatable-even,
-        .ui-datatable tbody tr.ui-datatable-odd { background: #111920 !important; }
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>GoalTrack Champions — Equipos</title>
+	<h:outputStylesheet library="css" name="estilo.css" />
+	<style>
+.ui-datatable tbody tr, .ui-datatable tbody tr.ui-datatable-even,
+	.ui-datatable tbody tr.ui-datatable-odd {
+	background: #111920 !important;
+}
 
-        .ui-datatable tbody tr td,
-        .ui-datatable tbody tr.ui-datatable-even td,
-        .ui-datatable tbody tr.ui-datatable-odd td {
-            background: #111920 !important;
-            color: #e2e8f0 !important;
-            border-color: #1a2535 !important;
-        }
+.ui-datatable tbody tr td, .ui-datatable tbody tr.ui-datatable-even td,
+	.ui-datatable tbody tr.ui-datatable-odd td {
+	background: #111920 !important;
+	color: #e2e8f0 !important;
+	border-color: #1a2535 !important;
+}
 
-        .ui-datatable tbody tr.ui-state-highlight td { background: rgba(34,197,94,0.07) !important; }
-        .ui-datatable tbody tr:hover td { background: rgba(34,197,94,0.04) !important; }
-    </style>
+.ui-datatable tbody tr.ui-state-highlight td {
+	background: rgba(34, 197, 94, 0.07) !important;
+}
+
+.ui-datatable tbody tr:hover td {
+	background: rgba(34, 197, 94, 0.04) !important;
+}
+</style>
 </h:head>
 
 <h:body>
 
-    <!-- HEADER -->
-    <div class="gt-header">
-        <div class="gt-header-inner">
-            <div class="gt-logo">
-                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
-                    <path d="M24 4L6 13v12c0 10.5 7.7 20.3 18 22.7C35.3 45.3 43 35.5 43 25V13L24 4z"
-                          fill="#16a34a" stroke="#22c55e" stroke-width="1.5"/>
-                    <circle cx="24" cy="24" r="9" fill="#0d2b0d" stroke="#22c55e" stroke-width="1.2"/>
-                    <polygon points="24,16 26,22 32,22 27,26 29,32 24,28 19,32 21,26 16,22 22,22"
-                             fill="#22c55e"/>
+	<!-- HEADER -->
+	<div class="gt-header">
+		<div class="gt-header-inner">
+			<div class="gt-logo">
+				<svg viewBox="0 0 48 48" fill="none"
+					xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+                    <path
+						d="M24 4L6 13v12c0 10.5 7.7 20.3 18 22.7C35.3 45.3 43 35.5 43 25V13L24 4z"
+						fill="#16a34a" stroke="#22c55e" stroke-width="1.5" />
+                    <circle cx="24" cy="24" r="9" fill="#0d2b0d"
+						stroke="#22c55e" stroke-width="1.2" />
+                    <polygon
+						points="24,16 26,22 32,22 27,26 29,32 24,28 19,32 21,26 16,22 22,22"
+						fill="#22c55e" />
                 </svg>
-            </div>
-            <div class="gt-title-block">
-                <h1><span class="verde">Goal</span>Track Champions</h1>
-                <p>Sistema de Gestión de Torneos de Fútbol</p>
-            </div>
-            <div class="gt-user-block">
-                <div class="gt-avatar">
-                    <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-                        <circle cx="18" cy="18" r="18" fill="#1c2230"/>
-                        <circle cx="18" cy="14" r="6" fill="#475569"/>
-                        <ellipse cx="18" cy="30" rx="10" ry="7" fill="#475569"/>
+			</div>
+			<div class="gt-title-block">
+				<h1>
+					<span class="verde">Goal</span>Track Champions
+				</h1>
+				<p>Sistema de Gestión de Torneos de Fútbol</p>
+			</div>
+			<div class="gt-user-block">
+				<div class="gt-avatar">
+					<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                        <circle cx="18" cy="18" r="18" fill="#1c2230" />
+                        <circle cx="18" cy="14" r="6" fill="#475569" />
+                        <ellipse cx="18" cy="30" rx="10" ry="7"
+							fill="#475569" />
                     </svg>
-                </div>
-                <div class="gt-user-info">
-                    <span class="gt-user-name">Administrador</span>
-                    <span class="gt-user-role">Administrador</span>
-                </div>
-                <span class="gt-user-chevron">&#8964;</span>
-            </div>
-        </div>
-    </div>
+				</div>
+				<div class="gt-user-info">
+					<span class="gt-user-name">Administrador</span> <span
+						class="gt-user-role">Administrador</span>
+				</div>
+				<span class="gt-user-chevron">&#8964;</span>
+			</div>
+		</div>
+	</div>
 
-    <!-- TORNEO ACTIVO -->
-    <div class="gt-activo-bar">
-        <div class="gt-activo-bar-inner">
-            <span>Torneo activo:</span>
-            <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
-                <span class="gt-activo-nombre">
-                    #{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio}
-                </span>
-                <span class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
-                    #{torneoBean.torneoActivo.estado}
-                </span>
-            </h:panelGroup>
-            <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-                <span style="font-style:italic; color:var(--texto-dim);">
-                    Ninguno seleccionado — haz clic en Activar
-                </span>
-            </h:panelGroup>
-        </div>
-    </div>
+	<!-- TORNEO ACTIVO -->
+	<div class="gt-activo-bar">
+		<div class="gt-activo-bar-inner">
+			<span>Torneo activo:</span>
+			<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
+				<span class="gt-activo-nombre">
+					#{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio} </span>
+				<span
+					class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
+					#{torneoBean.torneoActivo.estado} </span>
+			</h:panelGroup>
+			<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+				<span style="font-style: italic; color: var(--texto-dim);">
+					Ninguno seleccionado — haz clic en Activar </span>
+			</h:panelGroup>
+		</div>
+	</div>
 
-    <!-- BREADCRUMB -->
-    <div class="gt-breadcrumb">
-        <h:link outcome="index">Inicio</h:link>
-        <span>›</span>
-        <h:link outcome="grupos">Grupos</h:link>
-        <span>›</span>
-        <span class="current">Equipos</span>
-    </div>
+	<!-- BREADCRUMB -->
+	<div class="gt-breadcrumb">
+		<h:link outcome="index">Inicio</h:link>
+		<span>›</span>
+		<h:link outcome="grupos">Grupos</h:link>
+		<span>›</span> <span class="current">Equipos</span>
+	</div>
 
-    <!-- CONTENIDO -->
-    <div class="gt-main">
-        <div class="gt-main-grid">
+	<!-- CONTENIDO -->
+	<div class="gt-main">
+		<div class="gt-main-grid">
 
-            <!-- COLUMNA IZQUIERDA: Registrar equipo -->
-            <div>
-                <div class="gt-card">
-                    <div class="gt-card-header verde-header">
-                        <span class="icon">+</span> Registrar equipo
-                    </div>
-                    <div class="gt-card-body">
+			<!-- COLUMNA IZQUIERDA: Registrar equipo -->
+			<div>
+				<div class="gt-card">
+					<div class="gt-card-header verde-header">
+						<span class="icon">+</span> Registrar equipo
+					</div>
+					<div class="gt-card-body">
 
-                        <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-                            <div class="gt-aviso">
-                                <div class="aviso-icon">⚠️</div>
-                                <p>No hay ningún torneo activo seleccionado.</p>
-                                <br />
-                                <h:link outcome="index">← Volver al inicio</h:link>
-                            </div>
-                        </h:panelGroup>
+						<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+							<div class="gt-aviso">
+								<div class="aviso-icon">⚠️</div>
+								<p>No hay ningún torneo activo seleccionado.</p>
+								<br />
+								<h:link outcome="index">← Volver al inicio</h:link>
+							</div>
+						</h:panelGroup>
 
-                        <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
-                            <h:form id="formCrearEquipo">
+						<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
+							<h:form id="formCrearEquipo">
 
-                                <div class="gt-field">
-                                    <label for="nombreEquipo">Nombre del equipo</label>
-                                    <p:inputText id="nombreEquipo" value="#{equipoBean.nombre}"
-                                        placeholder="Ej: Real Madrid" required="true"
-                                        requiredMessage="El nombre es obligatorio." maxlength="100" />
-                                    <p:message for="nombreEquipo" />
-                                </div>
+								<div class="gt-field">
+									<label for="nombreEquipo">Nombre del equipo</label>
+									<p:inputText id="nombreEquipo" value="#{equipoBean.nombre}"
+										placeholder="Ej: Real Madrid" required="true"
+										requiredMessage="El nombre es obligatorio." maxlength="100"
+										validatorMessage="Solo letras, espacios y guiones.">
+										<f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.,']+$" />
+									</p:inputText>
+									<p:message for="nombreEquipo" />
+								</div>
 
-                                <div class="gt-field">
-                                    <label for="ciudadEquipo">Ciudad</label>
-                                    <p:inputText id="ciudadEquipo" value="#{equipoBean.ciudad}"
-                                        placeholder="Ej: Madrid" required="true"
-                                        requiredMessage="La ciudad es obligatoria." maxlength="100" />
-                                    <p:message for="ciudadEquipo" />
-                                </div>
+								<div class="gt-field">
+									<label for="ciudadEquipo">Ciudad</label>
+									<p:inputText id="ciudadEquipo" value="#{equipoBean.ciudad}"
+										placeholder="Ej: Madrid" required="true"
+										requiredMessage="La ciudad es obligatoria." maxlength="100"
+										validatorMessage="Solo letras, espacios y guiones.">
+										<f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.,']+$" />
+									</p:inputText>
+									<p:message for="ciudadEquipo" />
+								</div>
 
-                                <div class="gt-field">
-                                    <label for="grupoEquipo">Grupo</label>
-                                    <p:selectOneMenu id="grupoEquipo" value="#{equipoBean.idGrupo}"
-                                        required="true" requiredMessage="Seleccione un grupo.">
-                                        <f:selectItem itemLabel="— Seleccione un grupo —" itemValue="0"
-                                            noSelectionOption="true" />
-                                        <f:selectItems value="#{equipoBean.grupos}" var="g"
-                                            itemLabel="Grupo #{g.nombre}" itemValue="#{g.id}" />
-                                    </p:selectOneMenu>
-                                    <p:message for="grupoEquipo" />
-                                </div>
+								<div class="gt-field">
+									<label for="grupoEquipo">Grupo</label>
+									<p:selectOneMenu id="grupoEquipo" value="#{equipoBean.idGrupo}"
+										required="true" requiredMessage="Seleccione un grupo."
+										style="width:100%;">
+										<f:selectItem itemLabel="— Seleccione un grupo —"
+											itemValue="0" noSelectionOption="true" />
+										<f:selectItems value="#{equipoBean.grupos}" var="g"
+											itemLabel="Grupo #{g.nombre}" itemValue="#{g.id}" />
+									</p:selectOneMenu>
+									<p:message for="grupoEquipo" />
+								</div>
 
-                                <div class="gt-info-box">
-                                    📌 Torneo: <strong>#{torneoBean.torneoActivo.nombre}
-                                    #{torneoBean.torneoActivo.anio}</strong>
-                                </div>
+								<div class="gt-info-box">
+									📌 Torneo: <strong>#{torneoBean.torneoActivo.nombre}
+										#{torneoBean.torneoActivo.anio}</strong>
+								</div>
 
-                                <div class="btn-primario">
-                                    <p:commandButton value="Registrar equipo" icon="pi pi-plus"
-                                        action="#{equipoBean.crear}"
-                                        update="formCrearEquipo formEquipos" />
-                                </div>
+								<div class="btn-primario">
+									<p:commandButton value="Registrar equipo" icon="pi pi-plus"
+										action="#{equipoBean.crear}"
+										update="formCrearEquipo formEquipos" />
+								</div>
 
-                                <h:panelGroup rendered="#{not empty equipoBean.mensaje}">
-                                    <div class="gt-msg #{equipoBean.mensaje.startsWith('Error') or equipoBean.mensaje.startsWith('Seleccione') ? 'error' : ''}">
-                                        #{equipoBean.mensaje}
-                                    </div>
-                                </h:panelGroup>
+								<h:panelGroup rendered="#{not empty equipoBean.mensaje}">
+									<div
+										class="gt-msg #{equipoBean.mensaje.startsWith('Error') or equipoBean.mensaje.startsWith('Seleccione') ? 'error' : ''}">
+										#{equipoBean.mensaje}</div>
+								</h:panelGroup>
 
-                            </h:form>
-                        </h:panelGroup>
+							</h:form>
+						</h:panelGroup>
 
-                    </div>
-                </div>
-            </div>
+					</div>
+				</div>
+			</div>
 
-            <!-- COLUMNA DERECHA: Tabla equipos -->
-            <div class="gt-card">
-                <div class="gt-card-header">
-                    <span class="icon">🛡️</span> Equipos del torneo
-                </div>
-                <div class="gt-card-body no-pad">
-                    <div class="gt-table-wrap">
-                        <h:form id="formEquipos">
+			<!-- COLUMNA DERECHA: Tabla equipos -->
+			<div class="gt-card">
+				<div class="gt-card-header">
+					<span class="icon">🛡️</span> Equipos del torneo
+				</div>
+				<div class="gt-card-body no-pad">
+					<div class="gt-table-wrap">
+						<h:form id="formEquipos">
 
-                            <h:panelGroup rendered="#{torneoBean.torneoActivo != null}" layout="block">
-                                <c:forEach items="#{equipoBean.equiposAgrupados}" var="entrada">
+							<h:panelGroup rendered="#{torneoBean.torneoActivo != null}"
+								layout="block">
+								<c:forEach items="#{equipoBean.equiposAgrupados}" var="entrada">
 
-                                    <!-- Cabecera del grupo -->
-                                    <div class="eq-grupo-header">
-                                        <span class="eq-grupo-chip">#{entrada.key}</span>
-                                        <span class="eq-grupo-label">Grupo #{entrada.key}</span>
-                                    </div>
+									<!-- Cabecera del grupo -->
+									<div class="eq-grupo-header">
+										<span class="eq-grupo-chip">#{entrada.key}</span> <span
+											class="eq-grupo-label">Grupo #{entrada.key}</span>
+									</div>
 
-                                    <!-- Tabla del grupo -->
-                                    <p:dataTable value="#{entrada.value}" var="e"
-                                        emptyMessage="Sin equipos en este grupo.">
+									<!-- Tabla del grupo -->
+									<p:dataTable value="#{entrada.value}" var="e"
+										emptyMessage="Sin equipos en este grupo.">
 
-                                        <p:column headerText="Equipo" style="min-width:140px;">
-                                            <h:outputText value="#{e.nombre}" style="font-weight:600;" />
-                                        </p:column>
+										<p:column headerText="Equipo" style="min-width:140px;">
+											<h:outputText value="#{e.nombre}" style="font-weight:600;" />
+										</p:column>
 
-                                        <p:column headerText="Ciudad" style="min-width:120px;">
-                                            <h:outputText value="#{e.ciudad}" />
-                                        </p:column>
+										<p:column headerText="Ciudad" style="min-width:120px;">
+											<h:outputText value="#{e.ciudad}" />
+										</p:column>
 
-                                        <p:column headerText="Estado" style="width:100px; text-align:center;">
-                                            <h:panelGroup rendered="#{e.activo}">
-                                                <span class="badge-activo">Activo</span>
-                                            </h:panelGroup>
-                                            <h:panelGroup rendered="#{!e.activo}">
-                                                <span class="badge-inactivo">Inactivo</span>
-                                            </h:panelGroup>
-                                        </p:column>
+										<p:column headerText="Estado"
+											style="width:100px; text-align:center;">
+											<h:panelGroup rendered="#{e.activo}">
+												<span class="badge-activo">Activo</span>
+											</h:panelGroup>
+											<h:panelGroup rendered="#{!e.activo}">
+												<span class="badge-inactivo">Inactivo</span>
+											</h:panelGroup>
+										</p:column>
 
-                                        <p:column headerText="Acción" style="width:120px; text-align:center;">
-                                            <div class="btn-desactivar">
-                                                <p:commandButton value="Desactivar" icon="pi pi-ban"
-                                                    action="#{equipoBean.desactivar(e.id)}"
-                                                    update="formEquipos formCrearEquipo"
-                                                    rendered="#{e.activo}">
-                                                    <p:confirm header="¿Desactivar equipo?"
-                                                        message="El equipo #{e.nombre} será marcado como inactivo. ¿Continuar?"
-                                                        icon="pi pi-exclamation-triangle" />
-                                                </p:commandButton>
-                                            </div>
-                                        </p:column>
+										<p:column headerText="Acción"
+											style="width:140px; text-align:center;">
+											<div class="btn-desactivar">
+												<p:commandButton value="Desactivar" icon="pi pi-ban"
+													action="#{equipoBean.desactivar(e.id)}"
+													update="formEquipos formCrearEquipo" rendered="#{e.activo}">
+													<p:confirm header="¿Desactivar equipo?"
+														message="El equipo #{e.nombre} será marcado como inactivo. ¿Continuar?"
+														icon="pi pi-exclamation-triangle" />
+												</p:commandButton>
+											</div>
+											<div class="btn-reactivar">
+												<p:commandButton value="Reactivar" icon="pi pi-check-circle"
+													action="#{equipoBean.reactivar(e.id)}"
+													update="formEquipos formCrearEquipo"
+													rendered="#{!e.activo}">
+													<p:confirm header="¿Reactivar equipo?"
+														message="El equipo #{e.nombre} volverá a estar activo. ¿Continuar?"
+														icon="pi pi-exclamation-triangle" />
+												</p:commandButton>
+											</div>
+										</p:column>
 
-                                    </p:dataTable>
+									</p:dataTable>
 
-                                </c:forEach>
-                            </h:panelGroup>
+								</c:forEach>
+							</h:panelGroup>
 
-                            <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
-                                <div class="gt-aviso">
-                                    <div class="aviso-icon">🛡️</div>
-                                    <p>Selecciona un torneo en el inicio para ver sus equipos.</p>
-                                </div>
-                            </h:panelGroup>
+							<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+								<div class="gt-aviso">
+									<div class="aviso-icon">🛡️</div>
+									<p>Selecciona un torneo en el inicio para ver sus equipos.</p>
+								</div>
+							</h:panelGroup>
 
-                        </h:form>
-                    </div>
-                </div>
-            </div>
+						</h:form>
+					</div>
+				</div>
+			</div>
 
-        </div>
-    </div>
+		</div>
+	</div>
 
-    <!-- FOOTER -->
-    <div class="gt-footer">
-        GoalTrack Champions · Universidad Distrital FJSC · Bases de Datos Avanzada 2026 ·
-        Pedro David Suárez Rincón &amp; Erick Mauricio Farfán Díaz
-    </div>
+	<!-- FOOTER -->
+	<div class="gt-footer">GoalTrack Champions · Universidad
+		Distrital FJSC · Bases de Datos Avanzada 2026 · Pedro David Suárez
+		Rincón &amp; Erick Mauricio Farfán Díaz</div>
 
-    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-        <p:commandButton value="Sí, desactivar" type="button"
-            styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
-        <p:commandButton value="Cancelar" type="button"
-            styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />
-    </p:confirmDialog>
+	<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+		<p:commandButton value="Sí, desactivar" type="button"
+			styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+		<p:commandButton value="Cancelar" type="button"
+			styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />
+	</p:confirmDialog>
 
 </h:body>
 </html>

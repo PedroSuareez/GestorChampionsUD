@@ -33,15 +33,18 @@ public class GrupoBean implements Serializable {
 
 	// ── Crear ─────────────────────────────────────────────────
 	public void crear() {
-		if (torneoBean.getTorneoActivo() == null) {
-			mensaje = "Seleccione un torneo primero.";
-			return;
-		}
-		mensaje = service.crear(nombre, torneoBean.getTorneoActivo().getId());
-		if (mensaje == null) {
-			mensaje = "Grupo creado exitosamente.";
-			nombre = null;
-		}
+	    if (torneoBean.getTorneoActivo() == null) {
+	        mensaje = "Seleccione un torneo primero.";
+	        return;
+	    }
+	    int maxGrupos = torneoBean.getTorneoActivo().getNumeroGrupos() != null 
+	                    ? torneoBean.getTorneoActivo().getNumeroGrupos() 
+	                    : 8;
+	    mensaje = service.crear(nombre, torneoBean.getTorneoActivo().getId(), maxGrupos);
+	    if (mensaje == null) {
+	        mensaje = "Grupo creado exitosamente.";
+	        nombre = null;
+	    }
 	}
 	public void agregarEquipoAGrupo() {
 	    if (torneoBean.getTorneoActivo() == null) {

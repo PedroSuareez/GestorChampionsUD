@@ -14,15 +14,18 @@ public class GrupoService {
     }
 
     // ── Crear grupo (Regla 1, Regla 15) ──────────────────────
-    public String crear(String nombre, int idTorneo) {
+    public String crear(String nombre, int idTorneo, int maxGrupos) {
         if (nombre == null || nombre.trim().isEmpty())
             return "El nombre del grupo es obligatorio.";
         if (idTorneo <= 0)
             return "Debe seleccionar un torneo válido.";
 
+        int totalGrupos = repo.contarPorTorneo(idTorneo);
+        if (totalGrupos >= maxGrupos)
+            return "Este torneo ya tiene el máximo de " + maxGrupos + " grupos permitidos.";
+
         Grupo g = new Grupo(0, nombre.trim().toUpperCase(), idTorneo);
         boolean ok = repo.insertar(g);
-        // Si falla por UNIQUE, el grupo ya existe en ese torneo
         return ok ? null : "Ya existe un grupo con ese nombre en este torneo.";
     }
     public String agregarEquipoAGrupo(int idGrupo, int idEquipo, int maxPorGrupo) {

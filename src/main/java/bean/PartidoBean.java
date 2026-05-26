@@ -70,6 +70,7 @@ public class PartidoBean implements Serializable {
 			return List.of();
 		int id = torneoBean.getTorneoActivo().getId();
 		List<Partido> lista = new java.util.ArrayList<>();
+		lista.addAll(partidoService.listarPorTorneoYFase(id, "OCTAVOS"));
 		lista.addAll(partidoService.listarPorTorneoYFase(id, "CUARTOS"));
 		lista.addAll(partidoService.listarPorTorneoYFase(id, "SEMIFINAL"));
 		lista.addAll(partidoService.listarPorTorneoYFase(id, "FINAL"));
@@ -117,14 +118,17 @@ public class PartidoBean implements Serializable {
 
 	// ── Registrar resultado (Regla 7) ─────────────────────────
 	public void registrarResultado() {
+	    mensaje = null;
 	    if (golesLocal < 0 || golesVisitante < 0) {
 	        mensaje = "Los goles no pueden ser negativos.";
 	        return;
 	    }
-	    mensaje = partidoService.registrarResultado(idPartido, golesLocal, golesVisitante);
-	    System.out.println("MENSAJE RESULTADO: " + mensaje);
-	    if (mensaje == null)
-	        mensaje = "Resultado registrado exitosamente.";
+	    if (golesLocal > 8 || golesVisitante > 8) {
+	        mensaje = "El máximo permitido es 8 goles por equipo.";
+	        return;
+	    }
+	    String resultado = partidoService.registrarResultado(idPartido, golesLocal, golesVisitante);
+	    mensaje = (resultado == null) ? "Resultado registrado exitosamente." : resultado;
 	}
 
 	// ── Autoprogramar partidos de un grupo ───────────────────
@@ -267,11 +271,8 @@ public class PartidoBean implements Serializable {
             mensaje = "La fecha es obligatoria.";
             return;
         }
-        String formato = torneoBean.getTorneoActivo().getFormatoEliminatoria();
-        if (formato == null) formato = "CLASICO";
-        
         mensaje = partidoService.generarEliminatoria(
-            torneoBean.getTorneoActivo().getId(), formato, fechaEliminatoria);
+        	    torneoBean.getTorneoActivo().getId(), fechaEliminatoria);
     }
     
     public void actualizarFechaPartido(int idPartido, LocalDate fecha) {
@@ -333,6 +334,19 @@ public class PartidoBean implements Serializable {
         }
         mensaje = partidoService.simularGrupo(
             idGrupoAutop, torneoBean.getTorneoActivo().getId());
+    }
+    
+    public void generarOctavos() {
+        if (torneoBean.getTorneoActivo() == null) {
+            mensaje = "Seleccione un torneo primero.";
+            return;
+        }
+        if (fechaEliminatoria == null) {
+            mensaje = "La fecha es obligatoria.";
+            return;
+        }
+        mensaje = partidoService.generarOctavos(
+            torneoBean.getTorneoActivo().getId(), fechaEliminatoria);
     }
 
     public LocalDate getFechaSemifinal() { return fechaSemifinal; }

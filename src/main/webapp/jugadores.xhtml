@@ -106,7 +106,11 @@
 									<label for="nombreJ">Nombre</label>
 									<p:inputText id="nombreJ" value="#{jugadorBean.nombre}"
 										placeholder="Ej: Kylian" required="true"
-										requiredMessage="El nombre es obligatorio." maxlength="100" />
+										requiredMessage="El nombre es obligatorio." maxlength="100"
+										validatorMessage="Solo letras, espacios y guiones. Mínimo 2 caracteres.">
+										<f:validateLength minimum="2" maximum="100" />
+										<f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.']+$" />
+									</p:inputText>
 									<p:message for="nombreJ" />
 								</div>
 
@@ -114,23 +118,36 @@
 									<label for="apellidoJ">Apellido</label>
 									<p:inputText id="apellidoJ" value="#{jugadorBean.apellido}"
 										placeholder="Ej: Mbappé" required="true"
-										requiredMessage="El apellido es obligatorio." maxlength="100" />
+										requiredMessage="El apellido es obligatorio." maxlength="100"
+										validatorMessage="Solo letras, espacios y guiones. Mínimo 2 caracteres.">
+										<f:validateLength minimum="2" maximum="30" />
+										<f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.']+$" />
+									</p:inputText>
 									<p:message for="apellidoJ" />
 								</div>
 
 								<div class="gt-field">
-									<label for="camisetaJ">Número de camiseta</label>
+									<label for="camisetaJ"> Número de camiseta <span
+										style="font-size: 0.72rem; color: var(--texto-dim); font-weight: 400; margin-left: 6px;">
+											(1 - 99) </span>
+									</label>
 									<p:inputText id="camisetaJ"
-										value="#{jugadorBean.numeroCamiseta}" placeholder="1 - 99"
+										value="#{jugadorBean.numeroCamiseta}" placeholder="Ej: 10"
 										required="true"
-										requiredMessage="El número de camiseta es obligatorio." />
+										requiredMessage="El número de camiseta es obligatorio."
+										converterMessage="Debe ser un número entero."
+										validatorMessage="El número debe estar entre 1 y 99.">
+										<f:convertNumber integerOnly="true" />
+										<f:validateLongRange minimum="1" maximum="99" />
+									</p:inputText>
 									<p:message for="camisetaJ" />
 								</div>
 
 								<div class="gt-field">
 									<label for="posicionJ">Posición</label>
 									<p:selectOneMenu id="posicionJ" value="#{jugadorBean.posicion}"
-										required="true" requiredMessage="Seleccione una posición.">
+										required="true" requiredMessage="Seleccione una posición."
+										style="width:100%;">
 										<f:selectItem itemLabel="— Seleccione —" itemValue=""
 											noSelectionOption="true" />
 										<f:selectItem itemLabel="Portero" itemValue="Portero" />
@@ -145,8 +162,9 @@
 								<div class="gt-field">
 									<label for="equipoJ">Equipo</label>
 									<p:selectOneMenu id="equipoJ" value="#{jugadorBean.idEquipo}"
-										required="true" requiredMessage="Seleccione un equipo.">
-										<f:selectItem itemLabel="- Seleccione un equipo -"
+										required="true" requiredMessage="Seleccione un equipo."
+										style="width:100%;">
+										<f:selectItem itemLabel="— Seleccione un equipo —"
 											itemValue="0" noSelectionOption="true" />
 										<f:selectItems value="#{jugadorBean.equipos}" var="equipo"
 											itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
@@ -234,13 +252,22 @@
 									</p:column>
 
 									<p:column headerText="Acción"
-										style="width:110px; text-align:center;">
+										style="width:140px; text-align:center;">
 										<div class="btn-desactivar">
 											<p:commandButton value="Desactivar" icon="pi pi-ban"
 												action="#{jugadorBean.desactivar(j.id)}"
 												update="panelTabla formCrearJugador" rendered="#{j.activo}">
 												<p:confirm header="¿Desactivar jugador?"
 													message="#{j.nombre} #{j.apellido} será marcado como inactivo. ¿Continuar?"
+													icon="pi pi-exclamation-triangle" />
+											</p:commandButton>
+										</div>
+										<div class="btn-reactivar">
+											<p:commandButton value="Reactivar" icon="pi pi-check-circle"
+												action="#{jugadorBean.reactivar(j.id)}"
+												update="panelTabla formCrearJugador" rendered="#{!j.activo}">
+												<p:confirm header="¿Reactivar jugador?"
+													message="#{j.nombre} #{j.apellido} volverá a estar activo. ¿Continuar?"
 													icon="pi pi-exclamation-triangle" />
 											</p:commandButton>
 										</div>

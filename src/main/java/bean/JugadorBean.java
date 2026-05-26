@@ -62,6 +62,11 @@ public class JugadorBean implements Serializable {
 			mensaje = "Jugador desactivado.";
 	}
 	
+	public void reactivar(int id) {
+	    String error = jugadorService.reactivar(id);
+	    mensaje = (error == null) ? "Jugador reactivado correctamente." : "Error: " + error;
+	}
+	
 	private int idEquipoFiltro;
 
 	public int getIdEquipoFiltro() { return idEquipoFiltro; }

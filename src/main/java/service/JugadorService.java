@@ -61,4 +61,12 @@ public class JugadorService {
         List<Jugador> jugadores = repo.listarPorPartido(idEquipoLocal, idEquipoVisitante);
         return jugadores.stream().anyMatch(j -> j.getId() == idJugador);
     }
+    
+    public String reactivar(int id) {
+        Jugador j = repo.buscarPorId(id);
+        if (j == null) return "Jugador no encontrado.";
+        if (j.isActivo()) return "El jugador ya está activo.";
+        boolean ok = repo.reactivar(id);
+        return ok ? null : "Error al reactivar el jugador.";
+    }
 }
