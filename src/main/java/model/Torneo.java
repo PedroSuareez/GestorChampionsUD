@@ -6,10 +6,10 @@ public class Torneo {
 	private int anio;
 	private String estado;
 	private Integer cantidadEquiposPorGrupo;
-	private String formatoEliminatoria;
+	// MIGRADO: formatoEliminatoria eliminado, no existe en BD v2
 	private Integer numeroGrupos;
 
-	
+
 	public Torneo() {
 	}
 
@@ -56,6 +56,7 @@ public class Torneo {
 	public String toString() {
 		return nombre + " (" + anio + ")";
 	}
+
 	public Integer getCantidadEquiposPorGrupo() {
 	    return cantidadEquiposPorGrupo;
 	}
@@ -63,14 +64,8 @@ public class Torneo {
 	public void setCantidadEquiposPorGrupo(Integer cantidadEquiposPorGrupo) {
 	    this.cantidadEquiposPorGrupo = cantidadEquiposPorGrupo;
 	}
-	public String getFormatoEliminatoria() {
-	    return formatoEliminatoria;
-	}
 
-	public void setFormatoEliminatoria(String f) {
-	    this.formatoEliminatoria = f;
-	}
 	public Integer getNumeroGrupos() { return numeroGrupos; }
 	public void setNumeroGrupos(Integer n) { this.numeroGrupos = n; }
-	
+
 }

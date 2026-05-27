@@ -5,23 +5,25 @@ public class Jugador {
 	private String nombre;
 	private String apellido;
 	private int numeroCamiseta;
-	private String posicion;
+	private int idPosicion;       // ← MIGRADO: antes era String posicion
+	private String posicion;      // ← se mantiene para mostrar en vistas
 	private int idEquipo;
-	private boolean activo;
-	private String nombreEquipo; // ← NUEVO: nombre del equipo para mostrar en selects
+	private int idEstado;         // ← MIGRADO: antes era boolean activo
+	private String nombreEquipo;  // ← NUEVO: nombre del equipo para mostrar en selects
 
 	public Jugador() {
 	}
 
-	public Jugador(int id, String nombre, String apellido, int numeroCamiseta, String posicion, int idEquipo,
-			boolean activo) {
+	public Jugador(int id, String nombre, String apellido, int numeroCamiseta, int idPosicion, String posicion,
+			int idEquipo, int idEstado) {
 		this.id = id;
 		this.nombre = nombre;
 		this.apellido = apellido;
 		this.numeroCamiseta = numeroCamiseta;
+		this.idPosicion = idPosicion;
 		this.posicion = posicion;
 		this.idEquipo = idEquipo;
-		this.activo = activo;
+		this.idEstado = idEstado;
 	}
 
 	public int getId() {
@@ -40,6 +42,10 @@ public class Jugador {
 		return numeroCamiseta;
 	}
 
+	public int getIdPosicion() {
+		return idPosicion;
+	}
+
 	public String getPosicion() {
 		return posicion;
 	}
@@ -48,8 +54,13 @@ public class Jugador {
 		return idEquipo;
 	}
 
+	// isActivo() se mantiene para no romper los XHTML que ya usan #{jugador.activo}
 	public boolean isActivo() {
-		return activo;
+		return idEstado == 1;
+	}
+
+	public int getIdEstado() {
+		return idEstado;
 	}
 
 	public void setId(int id) {
@@ -68,6 +79,10 @@ public class Jugador {
 		this.numeroCamiseta = nc;
 	}
 
+	public void setIdPosicion(int idPosicion) {
+		this.idPosicion = idPosicion;
+	}
+
 	public void setPosicion(String p) {
 		this.posicion = p;
 	}
@@ -76,8 +91,8 @@ public class Jugador {
 		this.idEquipo = e;
 	}
 
-	public void setActivo(boolean a) {
-		this.activo = a;
+	public void setIdEstado(int idEstado) {
+		this.idEstado = idEstado;
 	}
 
 	public String getNombreCompleto() {

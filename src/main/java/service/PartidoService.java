@@ -12,12 +12,26 @@ import repository.TarjetaRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class PartidoService {
 
-	private final PartidoRepository partidoRepo = new PartidoRepository();
-	private final EquipoService equipoService = new EquipoService();
-	private final ClasificadoRepository clasificadoRepo = new ClasificadoRepository();
+	private final PartidoRepository      partidoRepo    = new PartidoRepository();
+	private final EquipoService          equipoService  = new EquipoService();
+	private final ClasificadoRepository  clasificadoRepo = new ClasificadoRepository();
+	private final JugadorRepository      jugadorRepo    = new JugadorRepository();
+	private final GolRepository          golRepo        = new GolRepository();
+	private final TarjetaRepository      tarjetaRepo    = new TarjetaRepository();
+
+	// Mapa fase String → id en tabla FasePartido
+	// MIGRADO: la BD v2 tiene tabla FasePartido con ids fijos
+	private static final Map<String, Integer> FASES = Map.of(
+		"GRUPOS",    1,
+		"OCTAVOS",   2,
+		"CUARTOS",   3,
+		"SEMIFINAL", 4,
+		"FINAL",     5
+	);
 
 	// ── Listar por torneo y fase ──────────────────────────────
 	public List<Partido> listarPorTorneoYFase(int idTorneo, String fase) {
@@ -48,10 +62,12 @@ public class PartidoService {
 		if (partidoRepo.existePartido(idEquipoLocal, idEquipoVisitante, idTorneo, "GRUPOS"))
 			return "Ya existe un partido entre estos dos equipos en este torneo.";
 
+		// MIGRADO: setFase → setIdFase usando mapa
 		Partido p = new Partido();
 		p.setIdEquipoLocal(idEquipoLocal);
 		p.setIdEquipoVisitante(idEquipoVisitante);
 		p.setFecha(fecha);
+		p.setIdFase(FASES.get("GRUPOS"));
 		p.setFase("GRUPOS");
 		p.setIdTorneo(idTorneo);
 
@@ -59,7 +75,6 @@ public class PartidoService {
 		return ok ? null : "Error al programar el partido. Verifique que el torneo esté Activo.";
 	}
 
-	// ── Programar partido eliminatorio (Regla 14) ─────────────
 	// ── Programar partido eliminatorio (Regla 14) ─────────────
 	public String programarEliminatoria(int idEquipoLocal, int idEquipoVisitante, LocalDate fecha, String fase,
 			int idTorneo) {
@@ -74,9 +89,11 @@ public class PartidoService {
 			return "La fase es obligatoria.";
 		if (fase.equals("GRUPOS"))
 			return "Use la opción de fase de grupos para ese tipo de partido.";
+		if (!FASES.containsKey(fase))
+			return "Fase no válida.";
 
 		// ← PASO 1: validar que ambos equipos existan y estén activos
-		Equipo local = equipoService.buscarPorId(idEquipoLocal);
+		Equipo local     = equipoService.buscarPorId(idEquipoLocal);
 		Equipo visitante = equipoService.buscarPorId(idEquipoVisitante);
 
 		if (local == null || visitante == null)
@@ -92,10 +109,12 @@ public class PartidoService {
 		if (partidoRepo.existePartido(idEquipoLocal, idEquipoVisitante, idTorneo, fase))
 			return "Ya existe un partido entre estos equipos en esta fase.";
 
+		// MIGRADO: setFase → setIdFase usando mapa
 		Partido p = new Partido();
 		p.setIdEquipoLocal(idEquipoLocal);
 		p.setIdEquipoVisitante(idEquipoVisitante);
 		p.setFecha(fecha);
+		p.setIdFase(FASES.get(fase));
 		p.setFase(fase);
 		p.setIdTorneo(idTorneo);
 
@@ -104,42 +123,46 @@ public class PartidoService {
 	}
 
 	// ── Registrar resultado (Regla 7) ─────────────────────────
+	// MIGRADO: ya no hace UPDATE en Partido; el marcador viene de tabla Gol.
+	// Este método ahora solo valida que los goles registrados coincidan
+	// con el marcador que el usuario indica, y que no haya empate en eliminatoria.
 	public String registrarResultado(int idPartido, int golesLocal, int golesVisitante) {
 
-	    // Paso 3 — límite máximo 8 goles por equipo
-	    if (golesLocal < 0 || golesVisitante < 0)
-	        return "Los goles no pueden ser negativos.";
-	    if (golesLocal > 8 || golesVisitante > 8)
-	        return "El marcador máximo permitido es 8 goles por equipo.";
+		// Paso 3 — límite máximo 8 goles por equipo
+		if (golesLocal < 0 || golesVisitante < 0)
+			return "Los goles no pueden ser negativos.";
+		if (golesLocal > 8 || golesVisitante > 8)
+			return "El marcador máximo permitido es 8 goles por equipo.";
 
-	    // Paso 4 — validar que los goles registrados coincidan con el marcador
-	    Partido p = partidoRepo.buscarPorId(idPartido);
-	    if (p == null)
-	        return "Partido no encontrado.";
+		// Paso 4 — validar que los goles registrados coincidan con el marcador
+		Partido p = partidoRepo.buscarPorId(idPartido);
+		if (p == null)
+			return "Partido no encontrado.";
 
-	    int golesLocalRegistrados     = golRepo.contarPorEquipoYPartido(idPartido, p.getIdEquipoLocal());
-	    int golesVisitanteRegistrados = golRepo.contarPorEquipoYPartido(idPartido, p.getIdEquipoVisitante());
+		int golesLocalRegistrados     = golRepo.contarPorEquipoYPartido(idPartido, p.getIdEquipoLocal());
+		int golesVisitanteRegistrados = golRepo.contarPorEquipoYPartido(idPartido, p.getIdEquipoVisitante());
 
-	    if (golesLocalRegistrados != golesLocal) {
-	        return "El marcador local (" + golesLocal + ") no coincide "
-	             + "con los goles registrados del equipo local ("
-	             + golesLocalRegistrados + "). "
-	             + "Registre los goles primero.";
-	    }
-	    if (golesVisitanteRegistrados != golesVisitante) {
-	        return "El marcador visitante (" + golesVisitante + ") no coincide "
-	             + "con los goles registrados del equipo visitante ("
-	             + golesVisitanteRegistrados + "). "
-	             + "Registre los goles primero.";
-	    }
+		if (golesLocalRegistrados != golesLocal) {
+			return "El marcador local (" + golesLocal + ") no coincide "
+				 + "con los goles registrados del equipo local ("
+				 + golesLocalRegistrados + "). "
+				 + "Registre los goles primero.";
+		}
+		if (golesVisitanteRegistrados != golesVisitante) {
+			return "El marcador visitante (" + golesVisitante + ") no coincide "
+				 + "con los goles registrados del equipo visitante ("
+				 + golesVisitanteRegistrados + "). "
+				 + "Registre los goles primero.";
+		}
 
-	    // Validar empate en fases eliminatorias
-	    if (golesLocal == golesVisitante && !p.getFase().equals("GRUPOS"))
-	        return "No se permiten empates en fase eliminatoria ("
-	               + p.getFase() + "). Debe haber un ganador.";
+		// Validar empate en fases eliminatorias
+		if (golesLocal == golesVisitante && !p.getFase().equals("GRUPOS"))
+			return "No se permiten empates en fase eliminatoria ("
+				   + p.getFase() + "). Debe haber un ganador.";
 
-	    boolean ok = partidoRepo.registrarResultado(idPartido, golesLocal, golesVisitante);
-	    return ok ? null : "Error al registrar el resultado. El torneo puede estar Finalizado.";
+		// MIGRADO: ya no se llama partidoRepo.registrarResultado()
+		// El marcador queda calculado automáticamente desde Gol
+		return null;
 	}
 
 	// ── Verificar si todos los partidos de grupos tienen resultado
@@ -154,13 +177,13 @@ public class PartidoService {
 		if (equipos == null || equipos.size() < 2)
 			return "El grupo debe tener al menos 2 equipos activos.";
 
-		int creados = 0;
+		int creados    = 0;
 		int existentes = 0;
 		LocalDate fecha = fechaInicio;
 
 		for (int i = 0; i < equipos.size(); i++) {
 			for (int j = i + 1; j < equipos.size(); j++) {
-				int idLocal = equipos.get(i).getId();
+				int idLocal     = equipos.get(i).getId();
 				int idVisitante = equipos.get(j).getId();
 
 				// Regla 4 — no duplicar
@@ -169,10 +192,12 @@ public class PartidoService {
 					continue;
 				}
 
+				// MIGRADO: setIdFase usando mapa
 				Partido p = new Partido();
 				p.setIdEquipoLocal(idLocal);
 				p.setIdEquipoVisitante(idVisitante);
 				p.setFecha(fecha);
+				p.setIdFase(FASES.get("GRUPOS"));
 				p.setFase("GRUPOS");
 				p.setIdTorneo(idTorneo);
 
@@ -234,20 +259,19 @@ public class PartidoService {
 		if (primeros.size() != segundos.size())
 			return "Error: el número de primeros y segundos no coincide.";
 		if (primeros.size() != numeroGrupos)
-			return "Error: se esperaban " + numeroGrupos + " grupos clasificados, " + "se encontraron "
-					+ primeros.size() + ".";
+			return "Error: se esperaban " + numeroGrupos + " grupos clasificados, "
+					+ "se encontraron " + primeros.size() + ".";
 
 		// 6. Armar cruces clásico: mitad superior vs mitad inferior cruzada
-		// Ej 4 grupos: 1A-2C, 1B-2D, 1C-2A, 1D-2B
-		// Ej 8 grupos: 1A-2E, 1B-2F, 1C-2G, 1D-2H, 1E-2A, 1F-2B, 1G-2C, 1H-2D
 		List<int[]> cruces = new ArrayList<>();
 		int mitad = primeros.size() / 2;
 		for (int i = 0; i < mitad; i++) {
-			cruces.add(new int[] { primeros.get(i).getIdEquipo(), segundos.get(i + mitad).getIdEquipo() });
-			cruces.add(new int[] { primeros.get(i + mitad).getIdEquipo(), segundos.get(i).getIdEquipo() });
+			cruces.add(new int[]{ primeros.get(i).getIdEquipo(),        segundos.get(i + mitad).getIdEquipo() });
+			cruces.add(new int[]{ primeros.get(i + mitad).getIdEquipo(), segundos.get(i).getIdEquipo() });
 		}
 
 		// 7. Insertar cruces con la fase correcta
+		// MIGRADO: setIdFase usando mapa
 		int creados = 0;
 		for (int[] cruce : cruces) {
 			if (partidoRepo.existePartido(cruce[0], cruce[1], idTorneo, faseDestino))
@@ -256,10 +280,10 @@ public class PartidoService {
 			p.setIdEquipoLocal(cruce[0]);
 			p.setIdEquipoVisitante(cruce[1]);
 			p.setFecha(fecha);
+			p.setIdFase(FASES.get(faseDestino));
 			p.setFase(faseDestino);
 			p.setIdTorneo(idTorneo);
-			if (partidoRepo.insertar(p))
-				creados++;
+			if (partidoRepo.insertar(p)) creados++;
 		}
 
 		if (creados == 0)
@@ -300,9 +324,10 @@ public class PartidoService {
 			return "Se necesitan al menos 4 ganadores de cuartos para generar semifinales.";
 
 		// Armar cruces: ganador1 vs ganador2, ganador3 vs ganador4
+		// MIGRADO: setIdFase usando mapa
 		int creados = 0;
 		for (int i = 0; i < ganadores.size() - 1; i += 2) {
-			int idLocal = ganadores.get(i);
+			int idLocal     = ganadores.get(i);
 			int idVisitante = ganadores.get(i + 1);
 			if (partidoRepo.existePartido(idLocal, idVisitante, idTorneo, "SEMIFINAL"))
 				continue;
@@ -310,10 +335,10 @@ public class PartidoService {
 			p.setIdEquipoLocal(idLocal);
 			p.setIdEquipoVisitante(idVisitante);
 			p.setFecha(fecha);
+			p.setIdFase(FASES.get("SEMIFINAL"));
 			p.setFase("SEMIFINAL");
 			p.setIdTorneo(idTorneo);
-			if (partidoRepo.insertar(p))
-				creados++;
+			if (partidoRepo.insertar(p)) creados++;
 		}
 
 		if (creados == 0)
@@ -348,10 +373,12 @@ public class PartidoService {
 		if (partidoRepo.existePartido(ganadores.get(0), ganadores.get(1), idTorneo, "FINAL"))
 			return "La final ya está generada.";
 
+		// MIGRADO: setIdFase usando mapa
 		Partido p = new Partido();
 		p.setIdEquipoLocal(ganadores.get(0));
 		p.setIdEquipoVisitante(ganadores.get(1));
 		p.setFecha(fecha);
+		p.setIdFase(FASES.get("FINAL"));
 		p.setFase("FINAL");
 		p.setIdTorneo(idTorneo);
 
@@ -359,85 +386,100 @@ public class PartidoService {
 		return ok ? "¡Final generada exitosamente!" : "Error al generar la final.";
 	}
 
-	private final JugadorRepository jugadorRepo = new JugadorRepository();
-	private final GolRepository golRepo = new GolRepository();
-	private final TarjetaRepository tarjetaRepo = new TarjetaRepository();
-
 	public String simularGrupo(int idGrupo, int idTorneo) {
-		// Obtener partidos sin resultado del grupo
-		List<Partido> partidos = partidoRepo.listarPorTorneoYFase(idTorneo, "GRUPOS").stream()
-				.filter(p -> !p.tieneResultado()).filter(p -> {
-					// Solo partidos del grupo seleccionado
-					Equipo local = equipoService.buscarPorId(p.getIdEquipoLocal());
-					return local != null && local.getIdGrupo() == idGrupo;
-				}).collect(java.util.stream.Collectors.toList());
+	    List<Partido> partidos = partidoRepo.listarPorTorneoYFase(idTorneo, "GRUPOS").stream()
+	            .filter(p -> !p.tieneResultado()).filter(p -> {
+	                Equipo local = equipoService.buscarPorId(p.getIdEquipoLocal());
+	                return local != null && local.getIdGrupo() == idGrupo;
+	            }).collect(java.util.stream.Collectors.toList());
 
-		if (partidos.isEmpty())
-			return "No hay partidos pendientes en este grupo.";
+	    if (partidos.isEmpty())
+	        return "No hay partidos pendientes en este grupo.";
 
-		java.util.Random rnd = new java.util.Random();
-		int simulados = 0;
+	    java.util.Random rnd = new java.util.Random();
+	    int simulados = 0;
 
-		for (Partido partido : partidos) {
-			// 1. Generar marcador aleatorio
-			int gl = rnd.nextInt(5); // 0-4
-			int gv = rnd.nextInt(5);
-			partidoRepo.registrarResultado(partido.getId(), gl, gv);
+	    for (Partido partido : partidos) {
+	        // 1. Generar marcador aleatorio
+	        int gl = rnd.nextInt(5); // 0-4
+	        int gv = rnd.nextInt(5);
 
-			// 2. Obtener jugadores de cada equipo
-			List<model.Jugador> jugadoresLocal = jugadorRepo.listarPorEquipo(partido.getIdEquipoLocal()).stream()
-					.filter(model.Jugador::isActivo).collect(java.util.stream.Collectors.toList());
-			List<model.Jugador> jugadoresVisitante = jugadorRepo.listarPorEquipo(partido.getIdEquipoVisitante())
-					.stream().filter(model.Jugador::isActivo).collect(java.util.stream.Collectors.toList());
+	        // 2. Obtener jugadores de cada equipo
+	        List<model.Jugador> jugadoresLocal = jugadorRepo.listarPorEquipo(partido.getIdEquipoLocal()).stream()
+	                .filter(model.Jugador::isActivo).collect(java.util.stream.Collectors.toList());
+	        List<model.Jugador> jugadoresVisitante = jugadorRepo.listarPorEquipo(partido.getIdEquipoVisitante())
+	                .stream().filter(model.Jugador::isActivo).collect(java.util.stream.Collectors.toList());
 
-			if (jugadoresLocal.isEmpty() || jugadoresVisitante.isEmpty())
-				continue;
+	        if (jugadoresLocal.isEmpty() || jugadoresVisitante.isEmpty())
+	            continue;
 
-			// 3. Generar minutos usados para evitar repeticiones
-			java.util.Set<Integer> minutosUsados = new java.util.HashSet<>();
+	        // 3. Generar minutos usados para evitar repeticiones
+	        java.util.Set<Integer> minutosUsados = new java.util.HashSet<>();
 
-			// 4. Registrar goles locales
-			for (int i = 0; i < gl; i++) {
-				model.Jugador anotador = jugadoresLocal.get(rnd.nextInt(jugadoresLocal.size()));
-				int minuto = generarMinutoUnico(rnd, minutosUsados);
-				model.Gol g = new model.Gol();
-				g.setIdPartido(partido.getId());
-				g.setIdJugador(anotador.getId());
-				g.setMinuto(minuto);
-				golRepo.insertar(g);
-			}
+	        // 4. Registrar goles locales — con peso por posición
+	        for (int i = 0; i < gl; i++) {
+	            model.Jugador anotador = elegirGoleador(jugadoresLocal, rnd); // ← CAMBIO
+	            int minuto = generarMinutoUnico(rnd, minutosUsados);
+	            model.Gol g = new model.Gol();
+	            g.setIdPartido(partido.getId());
+	            g.setIdJugador(anotador.getId());
+	            g.setMinuto(minuto);
+	            golRepo.insertar(g);
+	        }
 
-			// 5. Registrar goles visitantes
-			for (int i = 0; i < gv; i++) {
-				model.Jugador anotador = jugadoresVisitante.get(rnd.nextInt(jugadoresVisitante.size()));
-				int minuto = generarMinutoUnico(rnd, minutosUsados);
-				model.Gol g = new model.Gol();
-				g.setIdPartido(partido.getId());
-				g.setIdJugador(anotador.getId());
-				g.setMinuto(minuto);
-				golRepo.insertar(g);
-			}
+	        // 5. Registrar goles visitantes — con peso por posición
+	        for (int i = 0; i < gv; i++) {
+	            model.Jugador anotador = elegirGoleador(jugadoresVisitante, rnd); // ← CAMBIO
+	            int minuto = generarMinutoUnico(rnd, minutosUsados);
+	            model.Gol g = new model.Gol();
+	            g.setIdPartido(partido.getId());
+	            g.setIdJugador(anotador.getId());
+	            g.setMinuto(minuto);
+	            golRepo.insertar(g);
+	        }
 
-			// 6. Generar tarjetas (0-3 por partido)
-			int numTarjetas = rnd.nextInt(4);
-			for (int i = 0; i < numTarjetas; i++) {
-				// Elegir equipo y jugador aleatorio
-				List<model.Jugador> equipo = rnd.nextBoolean() ? jugadoresLocal : jugadoresVisitante;
-				model.Jugador amonestado = equipo.get(rnd.nextInt(equipo.size()));
-				String tipo = rnd.nextInt(5) == 0 ? "Roja" : "Amarilla"; // 20% roja
-				int minuto = generarMinutoUnico(rnd, minutosUsados);
-				model.Tarjeta t = new model.Tarjeta();
-				t.setIdPartido(partido.getId());
-				t.setIdJugador(amonestado.getId());
-				t.setTipo(tipo);
-				t.setMinuto(minuto);
-				tarjetaRepo.insertar(t);
-			}
+	        // 6. Generar tarjetas (0-3 por partido)
+	        int numTarjetas = rnd.nextInt(4);
+	        for (int i = 0; i < numTarjetas; i++) {
+	            List<model.Jugador> equipo = rnd.nextBoolean() ? jugadoresLocal : jugadoresVisitante;
+	            model.Jugador amonestado = equipo.get(rnd.nextInt(equipo.size()));
+	            String tipo = rnd.nextInt(5) == 0 ? "Roja" : "Amarilla";
+	            int idTipo = tipo.equals("Roja") ? 2 : 1;
+	            int minuto = generarMinutoUnico(rnd, minutosUsados);
+	            model.Tarjeta t = new model.Tarjeta();
+	            t.setIdPartido(partido.getId());
+	            t.setIdJugador(amonestado.getId());
+	            t.setIdTipo(idTipo);
+	            t.setTipoTarjeta(tipo);
+	            t.setMinuto(minuto);
+	            tarjetaRepo.insertar(t);
+	        }
 
-			simulados++;
-		}
+	        simulados++;
+	    }
 
-		return "Simulación completada: " + simulados + " partidos simulados.";
+	    return "Simulación completada: " + simulados + " partidos simulados.";
+	}
+
+	// ── Nuevo método — elegir goleador con peso por posición ──
+	private model.Jugador elegirGoleador(List<model.Jugador> jugadores, java.util.Random rnd) {
+	    List<model.Jugador> pool = new java.util.ArrayList<>();
+
+	    for (model.Jugador j : jugadores) {
+	        String pos = j.getPosicion() != null ? j.getPosicion() : "";
+	        int peso;
+	        switch (pos) {
+	            case "Delantero":     peso = 10; break;
+	            case "Mediocampista": peso = 4;  break;
+	            case "Defensa":       peso = 1;  break;
+	            case "Portero":       peso = 0;  break;
+	            default:              peso = 2;  break;
+	        }
+	        for (int i = 0; i < peso; i++) pool.add(j);
+	    }
+
+	    if (pool.isEmpty()) return jugadores.get(rnd.nextInt(jugadores.size()));
+	    return pool.get(rnd.nextInt(pool.size()));
 	}
 
 	private int generarMinutoUnico(java.util.Random rnd, java.util.Set<Integer> usados) {
@@ -452,52 +494,51 @@ public class PartidoService {
 	public List<Object[]> partidosConMasGoles(int idTorneo) {
 		return partidoRepo.partidosConMasGoles(idTorneo);
 	}
-	
+
 	public String generarOctavos(int idTorneo, LocalDate fecha) {
-	    // Validar fecha posterior al último partido de grupos
-	    LocalDate ultimoGrupo = partidoRepo.fechaUltimoPartidoGrupos(idTorneo);
-	    if (ultimoGrupo != null && !fecha.isAfter(ultimoGrupo))
-	        return "La fecha debe ser posterior al último partido de grupos ("
-	               + ultimoGrupo + ").";
+		// Validar fecha posterior al último partido de grupos
+		LocalDate ultimoGrupo = partidoRepo.fechaUltimoPartidoGrupos(idTorneo);
+		if (ultimoGrupo != null && !fecha.isAfter(ultimoGrupo))
+			return "La fecha debe ser posterior al último partido de grupos ("
+				   + ultimoGrupo + ").";
 
-	    // Verificar que todos los cuartos tienen resultado
-	    // (en este caso los "cuartos" son los octavos que se generaron)
-	    List<Partido> octavosConResultado = partidoRepo
-	        .listarConResultadoPorFase(idTorneo, "OCTAVOS");
-	    int totalOctavos = partidoRepo.contarPartidosPorFase(idTorneo, "OCTAVOS");
+		// Verificar que todos los octavos tienen resultado
+		List<Partido> octavosConResultado = partidoRepo.listarConResultadoPorFase(idTorneo, "OCTAVOS");
+		int totalOctavos = partidoRepo.contarPartidosPorFase(idTorneo, "OCTAVOS");
 
-	    if (totalOctavos == 0)
-	        return "No hay partidos de octavos registrados.";
-	    if (octavosConResultado.size() < totalOctavos)
-	        return "Aún hay partidos de octavos sin resultado registrado.";
+		if (totalOctavos == 0)
+			return "No hay partidos de octavos registrados.";
+		if (octavosConResultado.size() < totalOctavos)
+			return "Aún hay partidos de octavos sin resultado registrado.";
 
-	    // Obtener ganadores en orden
-	    List<Integer> ganadores = octavosConResultado.stream()
-	        .map(p -> p.getGolesLocal() > p.getGolesVisitante()
-	            ? p.getIdEquipoLocal() : p.getIdEquipoVisitante())
-	        .collect(java.util.stream.Collectors.toList());
+		// Obtener ganadores en orden
+		List<Integer> ganadores = octavosConResultado.stream()
+			.map(p -> p.getGolesLocal() > p.getGolesVisitante()
+				? p.getIdEquipoLocal() : p.getIdEquipoVisitante())
+			.collect(java.util.stream.Collectors.toList());
 
-	    if (ganadores.size() < 8)
-	        return "Se necesitan 8 ganadores de octavos para generar cuartos.";
+		if (ganadores.size() < 8)
+			return "Se necesitan 8 ganadores de octavos para generar cuartos.";
 
-	    // Armar cruces: ganador1 vs ganador2, ganador3 vs ganador4...
-	    int creados = 0;
-	    for (int i = 0; i < ganadores.size() - 1; i += 2) {
-	        int idLocal     = ganadores.get(i);
-	        int idVisitante = ganadores.get(i + 1);
-	        if (partidoRepo.existePartido(idLocal, idVisitante, idTorneo, "CUARTOS"))
-	            continue;
-	        Partido p = new Partido();
-	        p.setIdEquipoLocal(idLocal);
-	        p.setIdEquipoVisitante(idVisitante);
-	        p.setFecha(fecha);
-	        p.setFase("CUARTOS");
-	        p.setIdTorneo(idTorneo);
-	        if (partidoRepo.insertar(p)) creados++;
-	    }
+		// Armar cruces: ganador1 vs ganador2, ganador3 vs ganador4...
+		// MIGRADO: setIdFase usando mapa
+		int creados = 0;
+		for (int i = 0; i < ganadores.size() - 1; i += 2) {
+			int idLocal     = ganadores.get(i);
+			int idVisitante = ganadores.get(i + 1);
+			if (partidoRepo.existePartido(idLocal, idVisitante, idTorneo, "CUARTOS"))
+				continue;
+			Partido p = new Partido();
+			p.setIdEquipoLocal(idLocal);
+			p.setIdEquipoVisitante(idVisitante);
+			p.setFecha(fecha);
+			p.setIdFase(FASES.get("CUARTOS"));
+			p.setFase("CUARTOS");
+			p.setIdTorneo(idTorneo);
+			if (partidoRepo.insertar(p)) creados++;
+		}
 
-	    if (creados == 0) return "Los cuartos de final ya estaban generados.";
-	    return "Cuartos de final generados desde octavos: " + creados + " partidos.";
+		if (creados == 0) return "Los cuartos de final ya estaban generados.";
+		return "Cuartos de final generados desde octavos: " + creados + " partidos.";
 	}
-
 }

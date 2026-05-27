@@ -1,15 +1,18 @@
 package service;
 
+import model.Ciudad;
 import model.Equipo;
 import model.Grupo;
+import repository.CiudadRepository;
 import repository.EquipoRepository;
 import repository.GrupoRepository;
+
 import java.util.List;
 
 public class EquipoService {
-
-    private final EquipoRepository equipoRepo = new EquipoRepository();
-    private final GrupoRepository  grupoRepo  = new GrupoRepository();
+    private final EquipoRepository  equipoRepo  = new EquipoRepository();
+    private final GrupoRepository   grupoRepo   = new GrupoRepository();
+    private final CiudadRepository  ciudadRepo  = new CiudadRepository(); // ← NUEVO
 
     // ── Listar por grupo ──────────────────────────────────────
     public List<Equipo> listarPorGrupo(int idGrupo) {
@@ -27,7 +30,7 @@ public class EquipoService {
     }
 
     // ── Crear equipo (Regla 2, Regla 15) ─────────────────────
- // EquipoService.java → método crear()
+    // MIGRADO: ciudad String → busca o crea en tabla Ciudad, pasa idCiudad
     public String crear(String nombre, String ciudad, int idGrupo, int idTorneo, int maxPorGrupo) {
         if (nombre == null || nombre.trim().isEmpty())
             return "El nombre del equipo es obligatorio.";
@@ -37,7 +40,6 @@ public class EquipoService {
             return "Debe seleccionar un grupo válido.";
         if (maxPorGrupo <= 0)
             return "La cantidad máxima por grupo no es válida.";
-
         if (equipoRepo.existeEnTorneo(nombre.trim(), idTorneo))
             return "Ya existe un equipo con ese nombre en este torneo.";
 
@@ -45,7 +47,12 @@ public class EquipoService {
         if (total >= maxPorGrupo)
             return "Ese grupo ya está lleno.";
 
-        Equipo e = new Equipo(0, nombre.trim(), ciudad.trim(), idGrupo, true);
+        // MIGRADO: buscar ciudad existente o crearla automáticamente
+        Ciudad c = ciudadRepo.buscarPorNombre(ciudad.trim());
+        if (c == null) c = ciudadRepo.insertar(ciudad.trim());
+        if (c == null) return "Error al registrar la ciudad.";
+
+        Equipo e = new Equipo(0, nombre.trim(), c.getId(), c.getNombreCiudad(), idGrupo, 1, "Activo");
         boolean ok = equipoRepo.insertar(e);
         return ok ? null : "Error al guardar el equipo.";
     }
@@ -57,7 +64,6 @@ public class EquipoService {
             return "Equipo no encontrado.";
         if (!e.isActivo())
             return "El equipo ya está inactivo.";
-
         boolean ok = equipoRepo.desactivar(id);
         return ok ? null : "Error al desactivar el equipo.";
     }
@@ -69,6 +75,7 @@ public class EquipoService {
         if (e1 == null || e2 == null) return false;
         return e1.getIdGrupo() == e2.getIdGrupo();
     }
+
     public String reactivar(int id) {
         Equipo e = equipoRepo.buscarPorId(id);
         if (e == null) return "Equipo no encontrado.";

@@ -117,6 +117,8 @@ public class PartidoBean implements Serializable {
 	}
 
 	// ── Registrar resultado (Regla 7) ─────────────────────────
+	// MIGRADO: registrarResultado() ya no hace UPDATE en BD,
+	// solo valida que los goles registrados coincidan con el marcador.
 	public void registrarResultado() {
 	    mensaje = null;
 	    if (golesLocal < 0 || golesVisitante < 0) {
@@ -128,7 +130,7 @@ public class PartidoBean implements Serializable {
 	        return;
 	    }
 	    String resultado = partidoService.registrarResultado(idPartido, golesLocal, golesVisitante);
-	    mensaje = (resultado == null) ? "Resultado registrado exitosamente." : resultado;
+	    mensaje = (resultado == null) ? "Marcador confirmado correctamente." : resultado;
 	}
 
 	// ── Autoprogramar partidos de un grupo ───────────────────
@@ -170,10 +172,11 @@ public class PartidoBean implements Serializable {
 	}
 	// ── Registrar gol ─────────────────────────────────────────
 	public void registrarGol() {
-		if (idJugadorGol <= 0) {
-			mensaje = "Seleccione un jugador.";
-			return;
-		}
+	    mensaje = null;  // ← limpiar mensaje anterior
+	    if (idJugadorGol <= 0) {
+	        mensaje = "Seleccione un jugador.";
+	        return;
+	    }
 		if (minutoGol < 1 || minutoGol > 120) {
 			mensaje = "Minuto debe ser entre 1 y 120.";
 			return;
@@ -194,33 +197,37 @@ public class PartidoBean implements Serializable {
 	}
 
 	// ── Registrar tarjeta ───────────────────────────────────
+	// ── Registrar tarjeta ───────────────────────────────────
 	public void registrarTarjeta() {
-		if (idJugadorTarjeta <= 0) {
-			mensaje = "Seleccione un jugador.";
-			return;
-		}
-		if (minutoTarjeta < 1 || minutoTarjeta > 120) {
-			mensaje = "Minuto debe ser entre 1 y 120.";
-			return;
-		}
-		if (tipoTarjeta == null || tipoTarjeta.isEmpty()) {
-			mensaje = "Seleccione tipo de tarjeta.";
-			return;
-		}
-		model.Tarjeta t = new model.Tarjeta();
-		t.setIdPartido(idPartido);
-		t.setIdJugador(idJugadorTarjeta);
-		t.setTipo(tipoTarjeta);
-		t.setMinuto(minutoTarjeta);
-		if (tarjetaRepo.insertar(t)) {
-			tarjetasPartido = tarjetaRepo.listarPorPartido(idPartido);
-			idJugadorTarjeta = 0;
-			minutoTarjeta = 0;
-			tipoTarjeta = null;
-			mensaje = null;
-		} else {
-			mensaje = "Error al registrar la tarjeta.";
-		}
+	    if (idJugadorTarjeta <= 0) {
+	        mensaje = "Seleccione un jugador.";
+	        return;
+	    }
+	    if (minutoTarjeta < 1 || minutoTarjeta > 120) {
+	        mensaje = "Minuto debe ser entre 1 y 120.";
+	        return;
+	    }
+	    if (tipoTarjeta == null || tipoTarjeta.isEmpty()) {
+	        mensaje = "Seleccione tipo de tarjeta.";
+	        return;
+	    }
+	    // MIGRADO: tipo String → idTipo INT
+	    int idTipo = tipoTarjeta.equals("Roja") ? 2 : 1;
+	    model.Tarjeta t = new model.Tarjeta();
+	    t.setIdPartido  (idPartido);
+	    t.setIdJugador  (idJugadorTarjeta);
+	    t.setIdTipo     (idTipo);
+	    t.setTipoTarjeta(tipoTarjeta);
+	    t.setMinuto     (minutoTarjeta);
+	    if (tarjetaRepo.insertar(t)) {
+	        tarjetasPartido = tarjetaRepo.listarPorPartido(idPartido);
+	        idJugadorTarjeta = 0;
+	        minutoTarjeta = 0;
+	        tipoTarjeta = null;
+	        mensaje = null;
+	    } else {
+	        mensaje = "Error al registrar la tarjeta.";
+	    }
 	}
 
 	// ── Jugadores del partido activo ─────────────────────────

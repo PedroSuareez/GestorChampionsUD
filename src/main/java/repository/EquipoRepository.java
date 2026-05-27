@@ -12,7 +12,11 @@ public class EquipoRepository {
 	// ── Listar equipos de un grupo ────────────────────────────
 	public List<Equipo> listarPorGrupo(int idGrupo) {
 		List<Equipo> lista = new ArrayList<>();
-		String sql = "SELECT id, nombre, ciudad, id_grupo, activo " + "FROM Equipo WHERE id_grupo = ? ORDER BY nombre";
+		String sql = "SELECT e.id, e.nombre, e.id_ciudad, c.nombre_ciudad, e.id_grupo, e.id_estado, er.estado_registro "
+				+ "FROM Equipo e "
+				+ "JOIN Ciudad c ON e.id_ciudad = c.id "
+				+ "JOIN EstadoRegistro er ON e.id_estado = er.id "
+				+ "WHERE e.id_grupo = ? ORDER BY e.nombre";
 
 		try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -29,8 +33,11 @@ public class EquipoRepository {
 
 	public List<Equipo> listarPorTorneo(int idTorneo) {
 		List<Equipo> lista = new ArrayList<>();
-		String sql = "SELECT e.id, e.nombre, e.ciudad, e.id_grupo, e.activo, g.nombre AS nombre_grupo "
-				+ "FROM Equipo e " + "JOIN Grupo g ON e.id_grupo = g.id "
+		String sql = "SELECT e.id, e.nombre, e.id_ciudad, c.nombre_ciudad, e.id_grupo, e.id_estado, er.estado_registro, g.nombre AS nombre_grupo "
+				+ "FROM Equipo e "
+				+ "JOIN Ciudad c ON e.id_ciudad = c.id "
+				+ "JOIN EstadoRegistro er ON e.id_estado = er.id "
+				+ "JOIN Grupo g ON e.id_grupo = g.id "
 				+ "WHERE g.id_torneo = ? ORDER BY g.nombre, e.nombre";
 
 		try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
@@ -46,13 +53,20 @@ public class EquipoRepository {
 		return lista;
 	}
 
-	// Para consultas SIN JOIN (buscarPorId, listarPorGrupo)
+	// Para consultas SIN JOIN de grupo (buscarPorId, listarPorGrupo)
 	private Equipo mapearSimple(ResultSet rs) throws SQLException {
-		return new Equipo(rs.getInt("id"), rs.getString("nombre"), rs.getString("ciudad"), rs.getInt("id_grupo"),
-				rs.getBoolean("activo"));
+		return new Equipo(
+				rs.getInt("id"),
+				rs.getString("nombre"),
+				rs.getInt("id_ciudad"),
+				rs.getString("nombre_ciudad"),
+				rs.getInt("id_grupo"),
+				rs.getInt("id_estado"),
+				rs.getString("estado_registro")
+		);
 	}
 
-	// Para consultas CON JOIN (listarPorTorneo)
+	// Para consultas CON JOIN de grupo (listarPorTorneo)
 	private Equipo mapearConGrupo(ResultSet rs) throws SQLException {
 		Equipo e = mapearSimple(rs);
 		e.setNombreGrupo(rs.getString("nombre_grupo"));
@@ -76,7 +90,11 @@ public class EquipoRepository {
 	 */
 	// ── Buscar por ID ─────────────────────────────────────────
 	public Equipo buscarPorId(int id) {
-		String sql = "SELECT id, nombre, ciudad, id_grupo, activo " + "FROM Equipo WHERE id = ?";
+		String sql = "SELECT e.id, e.nombre, e.id_ciudad, c.nombre_ciudad, e.id_grupo, e.id_estado, er.estado_registro "
+				+ "FROM Equipo e "
+				+ "JOIN Ciudad c ON e.id_ciudad = c.id "
+				+ "JOIN EstadoRegistro er ON e.id_estado = er.id "
+				+ "WHERE e.id = ?";
 
 		try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -93,12 +111,13 @@ public class EquipoRepository {
 
 	// ── Insertar ──────────────────────────────────────────────
 	public boolean insertar(Equipo e) {
-		String sql = "INSERT INTO Equipo (nombre, ciudad, id_grupo) VALUES (?, ?, ?)";
+		// MIGRADO: ciudad String → id_ciudad INT
+		String sql = "INSERT INTO Equipo (nombre, id_ciudad, id_grupo) VALUES (?, ?, ?)";
 
 		try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
 			ps.setString(1, e.getNombre());
-			ps.setString(2, e.getCiudad());
+			ps.setInt(2, e.getIdCiudad());
 			ps.setInt(3, e.getIdGrupo());
 			return ps.executeUpdate() > 0;
 
@@ -110,7 +129,8 @@ public class EquipoRepository {
 
 	// ── Marcar como inactivo (Regla 12) ──────────────────────
 	public boolean desactivar(int id) {
-		String sql = "UPDATE Equipo SET activo = 0 WHERE id = ?";
+		// MIGRADO: activo = 0 → id_estado = 2
+		String sql = "UPDATE Equipo SET id_estado = 2 WHERE id = ?";
 
 		try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -122,7 +142,7 @@ public class EquipoRepository {
 			return false;
 		}
 	}
-	
+
 	public boolean existeEnTorneo(String nombre, int idTorneo) {
 	    String sql = "SELECT COUNT(*) FROM Equipo e "
 	               + "JOIN Grupo g ON e.id_grupo = g.id "
@@ -137,9 +157,10 @@ public class EquipoRepository {
 	    } catch (SQLException e) { e.printStackTrace(); }
 	    return false;
 	}
-	
+
 	public boolean reactivar(int id) {
-	    String sql = "UPDATE Equipo SET activo = 1 WHERE id = ?";
+		// MIGRADO: activo = 1 → id_estado = 1
+	    String sql = "UPDATE Equipo SET id_estado = 1 WHERE id = ?";
 	    try (Connection con = Conexion.obtener();
 	         PreparedStatement ps = con.prepareStatement(sql)) {
 	        ps.setInt(1, id);
@@ -149,8 +170,8 @@ public class EquipoRepository {
 	        return false;
 	    }
 	}
-	
-	
+
+
 	/*
 	 * // ── Mapear ResultSet → Equipo ───────────────────────────── private Equipo
 	 * mapear(ResultSet rs) throws SQLException { return new Equipo( rs.getInt

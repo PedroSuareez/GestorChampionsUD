@@ -2,11 +2,21 @@ package service;
 
 import model.Jugador;
 import repository.JugadorRepository;
+
 import java.util.List;
+import java.util.Map;
 
 public class JugadorService {
-
     private final JugadorRepository repo = new JugadorRepository();
+
+    // Mapa de posición String → id en tabla Posicion
+    // MIGRADO: la BD v2 tiene tabla Posicion con ids fijos
+    private static final Map<String, Integer> POSICIONES = Map.of(
+        "Portero",   1,
+        "Defensa",   2,
+        "Mediocampista", 3,
+        "Delantero", 4
+    );
 
     // ── Listar por equipo ─────────────────────────────────────
     public List<Jugador> listarPorEquipo(int idEquipo) {
@@ -20,9 +30,9 @@ public class JugadorService {
     }
 
     // ── Crear jugador (Reglas 6, 15) ──────────────────────────
+    // MIGRADO: posicion String → idPosicion INT via mapa
     public String crear(String nombre, String apellido,
                         int numeroCamiseta, String posicion, int idEquipo) {
-
         if (nombre == null || nombre.trim().isEmpty())
             return "El nombre es obligatorio.";
         if (apellido == null || apellido.trim().isEmpty())
@@ -34,15 +44,18 @@ public class JugadorService {
         if (idEquipo <= 0)
             return "Debe seleccionar un equipo válido.";
 
+        Integer idPosicion = POSICIONES.get(posicion.trim());
+        if (idPosicion == null)
+            return "Posición no válida. Use: Portero, Defensa, Mediocampista o Delantero.";
+
         Jugador j = new Jugador(0, nombre.trim(), apellido.trim(),
-                                numeroCamiseta, posicion, idEquipo, true);
+                                numeroCamiseta, idPosicion, posicion.trim(), idEquipo, 1);
         boolean ok = repo.insertar(j);
         // Si falla por UNIQUE es porque ya existe ese número en el equipo
         return ok ? null : "Ya existe un jugador con ese número de camiseta en el equipo.";
     }
 
     // ── Desactivar jugador (Regla 13) ─────────────────────────
- // ✅ Correcto
     public String desactivar(int id) {
         Jugador j = repo.buscarPorId(id);
         if (j == null)
@@ -61,7 +74,7 @@ public class JugadorService {
         List<Jugador> jugadores = repo.listarPorPartido(idEquipoLocal, idEquipoVisitante);
         return jugadores.stream().anyMatch(j -> j.getId() == idJugador);
     }
-    
+
     public String reactivar(int id) {
         Jugador j = repo.buscarPorId(id);
         if (j == null) return "Jugador no encontrado.";

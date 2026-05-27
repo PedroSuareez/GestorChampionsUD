@@ -1329,3 +1329,17 @@ input.ui-datepicker-trigger-only,
     border-left-color: var(--rojo) !important;
 }
 
+.btn-reactivar .ui-button {
+    background: transparent !important;
+    border: 1.5px solid #22c55e !important;
+    color: #22c55e !important;
+    border-radius: 6px !important;
+    font-size: 0.78rem !important;
+    padding: 5px 12px !important;
+    font-weight: 600 !important;
+}
+.btn-reactivar .ui-button:hover {
+    background: #22c55e !important;
+    color: #000 !important;
+}
+

@@ -143,12 +143,13 @@ public class GolRepository {
     
     public List<Object[]> equiposMasGoleadores(int idTorneo) {
         List<Object[]> lista = new ArrayList<>();
-        String sql = "SELECT e.nombre, SUM(CASE WHEN p.id_equipo_local = e.id "
-                   + "    THEN p.goles_local ELSE p.goles_visitante END) AS goles "
+        String sql = "SELECT e.nombre, COUNT(g.id) AS goles "
                    + "FROM Equipo e "
-                   + "JOIN Partido p ON (p.id_equipo_local = e.id OR p.id_equipo_visitante = e.id) "
-                   + "JOIN Grupo g ON e.id_grupo = g.id "
-                   + "WHERE g.id_torneo = ? AND p.goles_local IS NOT NULL "
+                   + "JOIN Jugador j ON j.id_equipo = e.id "
+                   + "JOIN Gol g ON g.id_jugador = j.id "
+                   + "JOIN Partido p ON g.id_partido = p.id "
+                   + "JOIN Grupo gr ON e.id_grupo = gr.id "
+                   + "WHERE gr.id_torneo = ? "
                    + "GROUP BY e.id, e.nombre "
                    + "ORDER BY goles DESC";
         try (Connection con = Conexion.obtener();
@@ -165,12 +166,16 @@ public class GolRepository {
     
     public List<Object[]> equiposMenosGoleados(int idTorneo) {
         List<Object[]> lista = new ArrayList<>();
-        String sql = "SELECT e.nombre, SUM(CASE WHEN p.id_equipo_local = e.id "
-                   + "    THEN p.goles_visitante ELSE p.goles_local END) AS recibidos "
+        // Contar goles RECIBIDOS = goles anotados por jugadores del equipo CONTRARIO
+        String sql = "SELECT e.nombre, COUNT(g.id) AS recibidos "
                    + "FROM Equipo e "
-                   + "JOIN Partido p ON (p.id_equipo_local = e.id OR p.id_equipo_visitante = e.id) "
-                   + "JOIN Grupo g ON e.id_grupo = g.id "
-                   + "WHERE g.id_torneo = ? AND p.goles_local IS NOT NULL "
+                   + "JOIN ParticipacionPartido pp ON pp.id_equipo = e.id "
+                   + "JOIN Partido p ON pp.id_partido = p.id "
+                   + "JOIN ParticipacionPartido pp2 ON pp2.id_partido = p.id AND pp2.id_equipo != e.id "
+                   + "JOIN Jugador j ON j.id_equipo = pp2.id_equipo "
+                   + "JOIN Gol g ON g.id_jugador = j.id AND g.id_partido = p.id "
+                   + "JOIN Grupo gr ON e.id_grupo = gr.id "
+                   + "WHERE gr.id_torneo = ? "
                    + "GROUP BY e.id, e.nombre "
                    + "ORDER BY recibidos ASC";
         try (Connection con = Conexion.obtener();

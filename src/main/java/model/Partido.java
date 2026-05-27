@@ -4,13 +4,22 @@ import java.time.LocalDate;
 
 public class Partido {
 	private int id;
+	private LocalDate fecha;
+	private int idFase;       // ← MIGRADO: antes era String fase directa
+	private String fase;      // ← se mantiene para mostrar en vistas (viene del JOIN con FasePartido)
+	private int idTorneo;
+
+	// MIGRADO: idEquipoLocal/Visitante ya no están en la tabla Partido,
+	// ahora vienen de ParticipacionPartido. Se mantienen como campos
+	// transient para no romper las vistas y services existentes.
 	private int idEquipoLocal;
 	private int idEquipoVisitante;
-	private LocalDate fecha;
+
+	// MIGRADO: golesLocal/Visitante ya no están en la tabla Partido,
+	// el marcador se calcula desde la tabla Gol. Se mantienen como
+	// campos transient para que las vistas sigan funcionando.
 	private Integer golesLocal;
 	private Integer golesVisitante;
-	private String fase;
-	private int idTorneo;
 
 	// Auxiliares para mostrar en pantalla
 	private String nombreEquipoLocal;
@@ -25,24 +34,8 @@ public class Partido {
 		return id;
 	}
 
-	public int getIdEquipoLocal() {
-		return idEquipoLocal;
-	}
-
-	public int getIdEquipoVisitante() {
-		return idEquipoVisitante;
-	}
-
-	public LocalDate getFecha() {
-		return fecha;
-	}
-
-	public Integer getGolesLocal() {
-		return golesLocal;
-	}
-
-	public Integer getGolesVisitante() {
-		return golesVisitante;
+	public int getIdFase() {
+		return idFase;
 	}
 
 	public String getFase() {
@@ -51,6 +44,28 @@ public class Partido {
 
 	public int getIdTorneo() {
 		return idTorneo;
+	}
+
+	// Campos calculados desde ParticipacionPartido
+	public int getIdEquipoLocal() {
+		return idEquipoLocal;
+	}
+
+	public int getIdEquipoVisitante() {
+		return idEquipoVisitante;
+	}
+
+	// Campos calculados desde tabla Gol
+	public Integer getGolesLocal() {
+		return golesLocal;
+	}
+
+	public Integer getGolesVisitante() {
+		return golesVisitante;
+	}
+
+	public LocalDate getFecha() {
+		return fecha;
 	}
 
 	public String getNombreEquipoLocal() {
@@ -65,24 +80,8 @@ public class Partido {
 		this.id = id;
 	}
 
-	public void setIdEquipoLocal(int v) {
-		this.idEquipoLocal = v;
-	}
-
-	public void setIdEquipoVisitante(int v) {
-		this.idEquipoVisitante = v;
-	}
-
-	public void setFecha(LocalDate f) {
-		this.fecha = f;
-	}
-
-	public void setGolesLocal(Integer g) {
-		this.golesLocal = g;
-	}
-
-	public void setGolesVisitante(Integer g) {
-		this.golesVisitante = g;
+	public void setIdFase(int idFase) {
+		this.idFase = idFase;
 	}
 
 	public void setFase(String f) {
@@ -93,6 +92,26 @@ public class Partido {
 		this.idTorneo = t;
 	}
 
+	public void setIdEquipoLocal(int v) {
+		this.idEquipoLocal = v;
+	}
+
+	public void setIdEquipoVisitante(int v) {
+		this.idEquipoVisitante = v;
+	}
+
+	public void setGolesLocal(Integer g) {
+		this.golesLocal = g;
+	}
+
+	public void setGolesVisitante(Integer g) {
+		this.golesVisitante = g;
+	}
+
+	public void setFecha(LocalDate f) {
+		this.fecha = f;
+	}
+
 	public void setNombreEquipoLocal(String n) {
 		this.nombreEquipoLocal = n;
 	}
@@ -101,6 +120,7 @@ public class Partido {
 		this.nombreEquipoVisitante = n;
 	}
 
+	// tieneResultado() ahora se basa en si los goles calculados fueron cargados
 	public boolean tieneResultado() {
 		return golesLocal != null && golesVisitante != null;
 	}

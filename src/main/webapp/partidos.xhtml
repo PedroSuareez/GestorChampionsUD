@@ -497,24 +497,29 @@
 
 						<!-- Marcador -->
 						<!-- Marcador -->
-						<div
-							style="background: rgba(34, 197, 94, 0.06); border: 1px solid var(--verde-borde); border-radius: var(--radius); padding: 16px;">
+						<!-- DESPUÉS -->
+						<p:outputPanel id="panelMarcador"
+							style="background: rgba(34, 197, 94, 0.06); border: 1px solid var(--verde-borde);
+           border-radius: var(--radius); padding: 16px; display:block;">
 							<p
 								style="font-size: 0.72rem; font-weight: 800; color: var(--texto-dim); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px;">
 								Marcador final</p>
 							<div
 								style="display: grid; grid-template-columns: 1fr 40px 1fr; gap: 8px; align-items: center;">
-								<p:inputText value="#{partidoBean.golesLocal}"
+								<p:inputText value="#{partidoBean.golesLocal}" readonly="true"
 									style="text-align:center; font-size:1.5rem; font-weight:700; width:100%;
-                   background:var(--bg-input); border:1px solid var(--borde-cl);
-                   border-radius:var(--radius-sm); color:var(--texto); padding:10px;"
+               background:var(--bg-input); border:1px solid var(--borde-cl);
+               border-radius:var(--radius-sm); color:var(--texto); padding:10px;
+               cursor:not-allowed; opacity:0.8;"
 									placeholder="0" />
 								<span
 									style="text-align: center; font-weight: 800; color: var(--texto-dim); font-size: 1.2rem;">—</span>
 								<p:inputText value="#{partidoBean.golesVisitante}"
+									readonly="true"
 									style="text-align:center; font-size:1.5rem; font-weight:700; width:100%;
-                   background:var(--bg-input); border:1px solid var(--borde-cl);
-                   border-radius:var(--radius-sm); color:var(--texto); padding:10px;"
+               background:var(--bg-input); border:1px solid var(--borde-cl);
+               border-radius:var(--radius-sm); color:var(--texto); padding:10px;
+               cursor:not-allowed; opacity:0.8;"
 									placeholder="0" />
 							</div>
 							<div class="btn-guardar" style="margin-top: 12px;">
@@ -523,7 +528,7 @@
 									update="formDialogResultado :formTablaGrupos:dtGrupos :formTablaElim:dtElim"
 									oncomplete="PF('dlgResultado').show()" />
 							</div>
-						</div>
+						</p:outputPanel>
 
 						<!-- Mensaje resultado — siempre visible debajo del marcador -->
 						<p:outputPanel id="panelMensaje" style="display:block;">
@@ -571,9 +576,10 @@
 										placeholder="ej: 45" style="width:100%;" />
 								</div>
 								<div class="btn-primario">
+									<!-- DESPUÉS -->
 									<p:commandButton value="+" icon="pi pi-plus"
 										action="#{partidoBean.registrarGol}"
-										update="formDialogResultado" />
+										update="panelMarcador formDialogResultado" />
 								</div>
 							</div>
 

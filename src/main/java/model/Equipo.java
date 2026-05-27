@@ -3,21 +3,25 @@ package model;
 public class Equipo {
 	private int id;
 	private String nombre;
-	private String ciudad;
+	private int idCiudad;
+	private String nombreCiudad;
 	private int idGrupo;
-	private boolean activo;
+	private int idEstado;
+	private String estadoRegistro;
 	private String nombreGrupo;
 
 
 	public Equipo() {
 	}
 
-	public Equipo(int id, String nombre, String ciudad, int idGrupo, boolean activo) {
+	public Equipo(int id, String nombre, int idCiudad, String nombreCiudad, int idGrupo, int idEstado, String estadoRegistro) {
 		this.id = id;
 		this.nombre = nombre;
-		this.ciudad = ciudad;
+		this.idCiudad = idCiudad;
+		this.nombreCiudad = nombreCiudad;
 		this.idGrupo = idGrupo;
-		this.activo = activo;
+		this.idEstado = idEstado;
+		this.estadoRegistro = estadoRegistro;
 	}
 
 	public int getId() {
@@ -28,16 +32,29 @@ public class Equipo {
 		return nombre;
 	}
 
-	public String getCiudad() {
-		return ciudad;
+	public int getIdCiudad() {
+		return idCiudad;
+	}
+
+	public String getNombreCiudad() {
+		return nombreCiudad;
 	}
 
 	public int getIdGrupo() {
 		return idGrupo;
 	}
 
+	// isActivo() se mantiene para no romper los XHTML que ya usan #{equipo.activo}
 	public boolean isActivo() {
-		return activo;
+		return idEstado == 1;
+	}
+
+	public int getIdEstado() {
+		return idEstado;
+	}
+
+	public String getEstadoRegistro() {
+		return estadoRegistro;
 	}
 
 	public void setId(int id) {
@@ -48,18 +65,25 @@ public class Equipo {
 		this.nombre = n;
 	}
 
-	public void setCiudad(String c) {
-		this.ciudad = c;
+	public void setIdCiudad(int idCiudad) {
+		this.idCiudad = idCiudad;
+	}
+
+	public void setNombreCiudad(String nombreCiudad) {
+		this.nombreCiudad = nombreCiudad;
 	}
 
 	public void setIdGrupo(int g) {
 		this.idGrupo = g;
 	}
 
-	public void setActivo(boolean a) {
-		this.activo = a;
+	public void setIdEstado(int idEstado) {
+		this.idEstado = idEstado;
 	}
-	
+
+	public void setEstadoRegistro(String estadoRegistro) {
+		this.estadoRegistro = estadoRegistro;
+	}
 
 	public String getNombreGrupo() {
 		return nombreGrupo;
@@ -71,7 +95,7 @@ public class Equipo {
 
 	@Override
 	public String toString() {
-		return nombre + " — " + ciudad;
+		return nombre + " — " + nombreCiudad;
 	}
-	
+
 }

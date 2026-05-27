@@ -12,10 +12,11 @@ public class TarjetaRepository {
     // ── Listar tarjetas de un partido ─────────────────────────
     public List<Tarjeta> listarPorPartido(int idPartido) {
         List<Tarjeta> lista = new ArrayList<>();
-        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.tipo, t.minuto, "
+        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.id_tipo, tt.tipo_tarjeta, t.minuto, "
                 + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador, "
                 + "       e.nombre AS nombre_equipo " // ← NUEVO
                 + "FROM Tarjeta t "
+                + "JOIN TipoTarjeta tt ON t.id_tipo = tt.id "
                 + "JOIN Jugador j ON t.id_jugador = j.id "
                 + "JOIN Equipo e ON j.id_equipo = e.id " // ← NUEVO
                 + "WHERE t.id_partido = ? "
@@ -37,14 +38,15 @@ public class TarjetaRepository {
     // ── Estadísticas de disciplina (usa la vista) ─────────────
     public List<Tarjeta> disciplinaPorTorneo(int idTorneo) {
         List<Tarjeta> lista = new ArrayList<>();
-        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.tipo, t.minuto, "
+        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.id_tipo, tt.tipo_tarjeta, t.minuto, "
                    + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador "
                    + "FROM Tarjeta t "
+                   + "JOIN TipoTarjeta tt ON t.id_tipo = tt.id "
                    + "JOIN Jugador  j ON t.id_jugador  = j.id "
                    + "JOIN Equipo   e ON j.id_equipo   = e.id "
                    + "JOIN Grupo    g ON e.id_grupo     = g.id "
                    + "WHERE g.id_torneo = ? "
-                   + "ORDER BY t.tipo DESC, j.apellido";
+                   + "ORDER BY tt.tipo_tarjeta DESC, j.apellido";
 
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -61,16 +63,17 @@ public class TarjetaRepository {
 
     // ── Insertar tarjeta (Regla 5 — validada en Service) ──────
     public boolean insertar(Tarjeta t) {
-        String sql = "INSERT INTO Tarjeta (id_partido, id_jugador, tipo, minuto) "
+        // MIGRADO: tipo String → id_tipo INT
+        String sql = "INSERT INTO Tarjeta (id_partido, id_jugador, id_tipo, minuto) "
                    + "VALUES (?, ?, ?, ?)";
 
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt   (1, t.getIdPartido());
-            ps.setInt   (2, t.getIdJugador());
-            ps.setString(3, t.getTipo());
-            ps.setInt   (4, t.getMinuto());
+            ps.setInt(1, t.getIdPartido());
+            ps.setInt(2, t.getIdJugador());
+            ps.setInt(3, t.getIdTipo());
+            ps.setInt(4, t.getMinuto());
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
@@ -85,25 +88,29 @@ public class TarjetaRepository {
         t.setId           (rs.getInt   ("id"));
         t.setIdPartido    (rs.getInt   ("id_partido"));
         t.setIdJugador    (rs.getInt   ("id_jugador"));
-        t.setTipo         (rs.getString("tipo"));
+        t.setIdTipo       (rs.getInt   ("id_tipo"));
+        t.setTipoTarjeta  (rs.getString("tipo_tarjeta"));
         t.setMinuto       (rs.getInt   ("minuto"));
         t.setNombreJugador(rs.getString("nombre_jugador"));
-        t.setNombreEquipo(rs.getString("nombre_equipo")); // ← NUEVO
+        try {
+            t.setNombreEquipo(rs.getString("nombre_equipo")); // ← NUEVO
+        } catch (SQLException ignored) {}
         return t;
     }
-    
+
     public List<Tarjeta> disciplinaPorTorneoFiltrada(int idTorneo) {
         List<Tarjeta> lista = new ArrayList<>();
-        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.tipo, t.minuto, "
+        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.id_tipo, tt.tipo_tarjeta, t.minuto, "
                    + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador, "
                    + "       e.nombre AS nombre_equipo "
                    + "FROM Tarjeta t "
+                   + "JOIN TipoTarjeta tt ON t.id_tipo = tt.id "
                    + "JOIN Jugador j ON t.id_jugador = j.id "
                    + "JOIN Equipo e ON j.id_equipo = e.id "
                    + "JOIN Grupo g ON e.id_grupo = g.id "
                    + "JOIN Partido p ON t.id_partido = p.id "
                    + "WHERE g.id_torneo = ? "
-                   + "ORDER BY t.tipo DESC, j.apellido ASC";
+                   + "ORDER BY tt.tipo_tarjeta DESC, j.apellido ASC";
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idTorneo);
@@ -113,18 +120,18 @@ public class TarjetaRepository {
         } catch (SQLException e) { e.printStackTrace(); }
         return lista;
     }
-    
-    
-    
+
     public List<Object[]> masAmarillas(int idTorneo) {
         List<Object[]> lista = new ArrayList<>();
+        // MIGRADO: t.tipo = 'Amarilla' → tt.tipo_tarjeta = 'Amarilla'
         String sql = "SELECT CONCAT(j.nombre, ' ', j.apellido), e.nombre, COUNT(*) AS total "
                    + "FROM Tarjeta t "
+                   + "JOIN TipoTarjeta tt ON t.id_tipo = tt.id "
                    + "JOIN Jugador j ON t.id_jugador = j.id "
                    + "JOIN Equipo e ON j.id_equipo = e.id "
                    + "JOIN Grupo g ON e.id_grupo = g.id "
                    + "JOIN Partido p ON t.id_partido = p.id "
-                   + "WHERE g.id_torneo = ? AND t.tipo = 'Amarilla' "
+                   + "WHERE g.id_torneo = ? AND tt.tipo_tarjeta = 'Amarilla' "
                    + "GROUP BY j.id, j.nombre, j.apellido, e.nombre "
                    + "ORDER BY total DESC "
                    + "LIMIT 5";
@@ -138,17 +145,18 @@ public class TarjetaRepository {
         } catch (SQLException e) { e.printStackTrace(); }
         return lista;
     }
-    
-    
+
     public List<Object[]> masRojas(int idTorneo) {
         List<Object[]> lista = new ArrayList<>();
+        // MIGRADO: t.tipo = 'Roja' → tt.tipo_tarjeta = 'Roja'
         String sql = "SELECT CONCAT(j.nombre, ' ', j.apellido), e.nombre, COUNT(*) AS total "
                    + "FROM Tarjeta t "
+                   + "JOIN TipoTarjeta tt ON t.id_tipo = tt.id "
                    + "JOIN Jugador j ON t.id_jugador = j.id "
                    + "JOIN Equipo e ON j.id_equipo = e.id "
                    + "JOIN Grupo g ON e.id_grupo = g.id "
                    + "JOIN Partido p ON t.id_partido = p.id "
-                   + "WHERE g.id_torneo = ? AND t.tipo = 'Roja' "
+                   + "WHERE g.id_torneo = ? AND tt.tipo_tarjeta = 'Roja' "
                    + "GROUP BY j.id, j.nombre, j.apellido, e.nombre "
                    + "ORDER BY total DESC "
                    + "LIMIT 5";

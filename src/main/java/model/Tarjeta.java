@@ -4,10 +4,11 @@ public class Tarjeta {
 	private int id;
 	private int idPartido;
 	private int idJugador;
-	private String tipo;
+	private int idTipo;           // ← MIGRADO: antes era String tipo
+	private String tipoTarjeta;   // ← se mantiene para mostrar en vistas
 	private int minuto;
 	private String nombreJugador; // auxiliar
-	private String nombreEquipo; // ← NUEVO: para mostrar el equipo del sancionado
+	private String nombreEquipo;  // ← NUEVO: para mostrar el equipo del sancionado
 
 	public Tarjeta() {
 	}
@@ -24,8 +25,17 @@ public class Tarjeta {
 		return idJugador;
 	}
 
+	public int getIdTipo() {
+		return idTipo;
+	}
+
+	// getTipo() se mantiene para no romper XHTML que ya usen #{tarjeta.tipo}
 	public String getTipo() {
-		return tipo;
+		return tipoTarjeta;
+	}
+
+	public String getTipoTarjeta() {
+		return tipoTarjeta;
 	}
 
 	public int getMinuto() {
@@ -48,8 +58,16 @@ public class Tarjeta {
 		this.idJugador = j;
 	}
 
+	public void setIdTipo(int idTipo) {
+		this.idTipo = idTipo;
+	}
+
 	public void setTipo(String t) {
-		this.tipo = t;
+		this.tipoTarjeta = t;
+	}
+
+	public void setTipoTarjeta(String t) {
+		this.tipoTarjeta = t;
 	}
 
 	public void setMinuto(int m) {
