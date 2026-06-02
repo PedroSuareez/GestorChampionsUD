@@ -562,42 +562,40 @@
 								<div class="gt-field" style="margin-bottom: 0;">
 									<label>Minuto</label>
 									<p:inputText value="#{partidoBean.minutoGol}"
-										placeholder="ej: 45" style="width:100%;"
-										converterMessage="El minuto debe ser un número."
-										validatorMessage="El minuto debe estar entre 1 y 120.">
+										placeholder="ej: 45" style="width:100%;">
 										<f:convertNumber integerOnly="true" />
-										<f:validateLongRange minimum="1" maximum="120" />
 									</p:inputText>
 								</div>
 								<div class="btn-primario">
 									<p:commandButton value="+" icon="pi pi-plus"
 										action="#{partidoBean.registrarGol}"
-										update="panelMarcador formDialogResultado" />
+										update=":formDialogResultado:panelMarcador :formDialogResultado:panelMensaje :formDialogResultado:panelTablaGoles" />
 								</div>
 							</div>
 
-							<p:dataTable value="#{partidoBean.golesPartido}" var="gol"
-								emptyMessage="Sin goles registrados." style="margin-top:12px;"
-								rendered="#{not empty partidoBean.golesPartido}">
-								<p:column headerText="Min"
-									style="width:50px; text-align:center;">
-									<span class="minuto-badge">#{gol.minuto}'</span>
-								</p:column>
-								<p:column headerText="Jugador">
-									<h:outputText value="#{gol.nombreJugador}" />
-								</p:column>
-								<p:column headerText="Equipo">
-									<h:outputText value="#{gol.nombreEquipo}" />
-								</p:column>
-								<p:column style="width:40px; text-align:center;">
-									<div class="btn-desactivar">
-										<p:commandButton icon="pi pi-trash"
-											action="#{partidoBean.eliminarGol(gol.id)}"
-											update="formDialogResultado"
-											onclick="return confirm('¿Eliminar este gol?')" />
-									</div>
-								</p:column>
-							</p:dataTable>
+							<p:outputPanel id="panelTablaGoles" style="display:block;">
+								<p:dataTable value="#{partidoBean.golesPartido}" var="gol"
+									emptyMessage="Sin goles registrados." style="margin-top:12px;">
+									<p:column headerText="Min"
+										style="width:50px; text-align:center;">
+										<span class="minuto-badge">#{gol.minuto}'</span>
+									</p:column>
+									<p:column headerText="Jugador">
+										<h:outputText value="#{gol.nombreJugador}" />
+									</p:column>
+									<p:column headerText="Equipo">
+										<h:outputText value="#{gol.nombreEquipo}" />
+									</p:column>
+									<p:column style="width:40px; text-align:center;">
+										<div class="btn-desactivar">
+											<p:commandButton icon="pi pi-trash"
+												action="#{partidoBean.eliminarGol(gol.id)}"
+												update=":formDialogResultado:panelMarcador :formDialogResultado:panelMensaje :formDialogResultado:panelTablaGoles"
+												onclick="return confirm('¿Eliminar este gol?')" />
+										</div>
+									</p:column>
+								</p:dataTable>
+							</p:outputPanel>
 						</div>
 
 						<!-- Registrar Tarjeta -->
@@ -631,44 +629,42 @@
 								<div class="gt-field" style="margin-bottom: 0;">
 									<label>Minuto</label>
 									<p:inputText value="#{partidoBean.minutoTarjeta}"
-										placeholder="ej: 60" style="width:100%;"
-										converterMessage="El minuto debe ser un número."
-										validatorMessage="El minuto debe estar entre 1 y 120.">
+										placeholder="ej: 60" style="width:100%;">
 										<f:convertNumber integerOnly="true" />
-										<f:validateLongRange minimum="1" maximum="120" />
 									</p:inputText>
 								</div>
 								<div class="btn-tarjeta">
 									<p:commandButton value="+" icon="pi pi-plus"
 										action="#{partidoBean.registrarTarjeta}"
-										update="formDialogResultado" />
+										update=":formDialogResultado:panelMarcador :formDialogResultado:panelMensaje :formDialogResultado:panelTablaTarjetas" />
 								</div>
 							</div>
 
-							<p:dataTable value="#{partidoBean.tarjetasPartido}" var="tarjeta"
-								emptyMessage="Sin tarjetas registradas."
-								style="margin-top:12px;"
-								rendered="#{not empty partidoBean.tarjetasPartido}">
-								<p:column headerText="Min"
-									style="width:50px; text-align:center;">
-									<span class="minuto-badge">#{tarjeta.minuto}'</span>
-								</p:column>
-								<p:column headerText="Jugador">
-									<h:outputText value="#{tarjeta.nombreJugador}" />
-								</p:column>
-								<p:column headerText="Equipo">
-									<h:outputText value="#{tarjeta.nombreEquipo}" />
-								</p:column>
-								<p:column headerText="Tipo"
-									style="width:90px; text-align:center;">
-									<h:panelGroup rendered="#{tarjeta.tipo == 'Amarilla'}">
-										<span class="tarjeta-amarilla">#{tarjeta.tipo}</span>
-									</h:panelGroup>
-									<h:panelGroup rendered="#{tarjeta.tipo == 'Roja'}">
-										<span class="tarjeta-roja">#{tarjeta.tipo}</span>
-									</h:panelGroup>
-								</p:column>
-							</p:dataTable>
+							<p:outputPanel id="panelTablaTarjetas" style="display:block;">
+								<p:dataTable value="#{partidoBean.tarjetasPartido}"
+									var="tarjeta" emptyMessage="Sin tarjetas registradas."
+									style="margin-top:12px;">
+									<p:column headerText="Min"
+										style="width:50px; text-align:center;">
+										<span class="minuto-badge">#{tarjeta.minuto}'</span>
+									</p:column>
+									<p:column headerText="Jugador">
+										<h:outputText value="#{tarjeta.nombreJugador}" />
+									</p:column>
+									<p:column headerText="Equipo">
+										<h:outputText value="#{tarjeta.nombreEquipo}" />
+									</p:column>
+									<p:column headerText="Tipo"
+										style="width:90px; text-align:center;">
+										<h:panelGroup rendered="#{tarjeta.tipo == 'Amarilla'}">
+											<span class="tarjeta-amarilla">#{tarjeta.tipo}</span>
+										</h:panelGroup>
+										<h:panelGroup rendered="#{tarjeta.tipo == 'Roja'}">
+											<span class="tarjeta-roja">#{tarjeta.tipo}</span>
+										</h:panelGroup>
+									</p:column>
+								</p:dataTable>
+							</p:outputPanel>
 						</div>
 
 					</div>

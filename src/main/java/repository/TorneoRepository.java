@@ -91,14 +91,43 @@ public class TorneoRepository {
     
     
     public boolean eliminar(int id) {
-        String sql = "DELETE FROM torneo WHERE id = ?";
-        try (Connection con = Conexion.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
+        // Orden: de las hojas hacia la raíz del árbol de FKs
+        String[] dependencias = {
+            // 1. Goles y Tarjetas dependen de Partido y Jugador
+            "DELETE FROM Gol WHERE id_partido IN (SELECT id FROM Partido WHERE id_torneo = ?)",
+            "DELETE FROM Tarjeta WHERE id_partido IN (SELECT id FROM Partido WHERE id_torneo = ?)",
+            // 2. ParticipacionPartido depende de Partido
+            "DELETE FROM ParticipacionPartido WHERE id_partido IN (SELECT id FROM Partido WHERE id_torneo = ?)",
+            // 3. Partido depende de Torneo directamente
+            "DELETE FROM Partido WHERE id_torneo = ?",
+            // 4. Jugador depende de Equipo, Equipo depende de Grupo
+            "DELETE FROM Jugador WHERE id_equipo IN (SELECT id FROM Equipo WHERE id_grupo IN (SELECT id FROM Grupo WHERE id_torneo = ?))",
+            // 5. Equipo depende de Grupo
+            "DELETE FROM Equipo WHERE id_grupo IN (SELECT id FROM Grupo WHERE id_torneo = ?)",
+            // 6. Grupo depende de Torneo
+            "DELETE FROM Grupo WHERE id_torneo = ?",
+            // 7. Finalmente el Torneo
+            "DELETE FROM Torneo WHERE id = ?"
+        };
+
+        Connection con = null;
+        try {
+            con = Conexion.obtener();
+            con.setAutoCommit(false);
+            for (String sql : dependencias) {
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                }
+            }
+            con.commit();
+            return true;
         } catch (SQLException e) {
+            if (con != null) try { con.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
             e.printStackTrace();
             return false;
+        } finally {
+            if (con != null) try { con.close(); } catch (SQLException ex) { ex.printStackTrace(); }
         }
     }
     
