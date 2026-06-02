@@ -2,14 +2,18 @@ package bean;
 
 //Por esto:
 import jakarta.enterprise.context.SessionScoped;
+import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import model.Gol;
 import model.Tarjeta;
+import repository.GolRepository;
+import repository.PartidoRepository;
 import service.GolService;
 import service.PartidoService;
 import service.TarjetaService;
 import model.Jugador;
+import model.Partido;
 import service.JugadorService;
 import java.io.Serializable;
 import java.util.List;
@@ -22,6 +26,9 @@ public class EstadisticaBean implements Serializable {
 	private final TarjetaService tarjetaService = new TarjetaService();
 	private final PartidoService partidoService = new PartidoService();
 	private final JugadorService jugadorService = new JugadorService();
+	private List<Gol> golesDelPartido = List.of();
+	private List<Tarjeta> tarjetasDelPartido = List.of();
+	private Partido partidoActual;
 
 	@Inject
 	private TorneoBean torneoBean;
@@ -127,6 +134,37 @@ public class EstadisticaBean implements Serializable {
 	    return tarjetaService.masRojas(torneoBean.getTorneoActivo().getId());
 	}
 	
+	public void cargarPartido(AjaxBehaviorEvent event) {
+	    this.golesDelPartido = golService.listarPorPartido(idPartido);
+	    this.tarjetasDelPartido = tarjetaService.listarPorPartido(idPartido);
+	    this.partidoActual = partidoService.buscarPorId(idPartido);
+	}
+
+	public void seleccionarPartidoViewer(int id) {
+	    this.idPartido = id;
+	    this.golesDelPartido = golService.listarPorPartido(id);
+	    this.tarjetasDelPartido = tarjetaService.listarPorPartido(id);
+	    this.partidoActual = partidoService.buscarPorId(id);
+	}
+	
+	private final GolRepository golRepo = new GolRepository();
+	private final PartidoRepository partidoRepo = new PartidoRepository();
+
+	public int getTotalGoles() {
+	    if (torneoBean.getTorneoActivo() == null) return 0;
+	    return golRepo.contarPorTorneo(torneoBean.getTorneoActivo().getId());
+	}
+
+	public int getTotalPartidosJugados() {
+	    if (torneoBean.getTorneoActivo() == null) return 0;
+	    return partidoRepo.contarJugados(torneoBean.getTorneoActivo().getId());
+	}
+
+	public int getTotalPartidos() {
+	    if (torneoBean.getTorneoActivo() == null) return 0;
+	    return partidoRepo.contarTotalPorTorneo(torneoBean.getTorneoActivo().getId());
+	}
+	
 
 	// ── Getters y Setters ─────────────────────────────────────
 	public int getIdPartido() {
@@ -164,4 +202,6 @@ public class EstadisticaBean implements Serializable {
 	public void setTipoTarjeta(String t) {
 		this.tipoTarjeta = t;
 	}
+	
+	public Partido getPartidoActual() { return partidoActual; }
 }

@@ -13,18 +13,15 @@
 	.ui-datatable tbody tr.ui-datatable-odd {
 	background: #111920 !important;
 }
-
 .ui-datatable tbody tr td, .ui-datatable tbody tr.ui-datatable-even td,
 	.ui-datatable tbody tr.ui-datatable-odd td {
 	background: #111920 !important;
 	color: #e2e8f0 !important;
 	border-color: #1a2535 !important;
 }
-
 .ui-datatable tbody tr.ui-state-highlight td {
 	background: rgba(34, 197, 94, 0.07) !important;
 }
-
 .ui-datatable tbody tr:hover td {
 	background: rgba(34, 197, 94, 0.04) !important;
 }
@@ -50,26 +47,35 @@
                 </svg>
 			</div>
 			<div class="gt-title-block">
-				<h1>
-					<span class="verde">Goal</span>Track Champions
-				</h1>
+				<h1><span class="verde">Goal</span>Track Champions</h1>
 				<p>Sistema de Gestión de Torneos de Fútbol</p>
 			</div>
-			<div class="gt-user-block">
-				<div class="gt-avatar">
-					<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-                        <circle cx="18" cy="18" r="18" fill="#1c2230" />
-                        <circle cx="18" cy="14" r="6" fill="#475569" />
-                        <ellipse cx="18" cy="30" rx="10" ry="7"
-							fill="#475569" />
-                    </svg>
+
+			<!-- Header con usuario real + logout -->
+			<h:form id="formHeader"
+				style="display:flex; align-items:center; gap:10px;">
+				<div class="gt-user-block">
+					<div class="gt-avatar">
+						<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                            <circle cx="18" cy="18" r="18" fill="#1c2230" />
+                            <circle cx="18" cy="14" r="6" fill="#475569" />
+                            <ellipse cx="18" cy="30" rx="10" ry="7" fill="#475569" />
+                        </svg>
+					</div>
+					<div class="gt-user-info">
+						<span class="gt-user-name">
+							<h:outputText value="#{usuarioBean.usuarioActivo.nombre}" />
+						</span>
+						<span class="gt-user-role">
+							<h:outputText value="#{usuarioBean.usuarioActivo.rol.rol}" />
+						</span>
+					</div>
 				</div>
-				<div class="gt-user-info">
-					<span class="gt-user-name">Administrador</span> <span
-						class="gt-user-role">Administrador</span>
+				<div class="btn-desactivar">
+					<p:commandButton value="Salir" action="#{usuarioBean.logout}"
+						icon="pi pi-sign-out" ajax="false" />
 				</div>
-				<span class="gt-user-chevron">&#8964;</span>
-			</div>
+			</h:form>
 		</div>
 	</div>
 
@@ -79,14 +85,16 @@
 			<span>Torneo activo:</span>
 			<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
 				<span class="gt-activo-nombre">
-					#{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio} </span>
-				<span
-					class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
-					#{torneoBean.torneoActivo.estado} </span>
+					#{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio}
+				</span>
+				<span class="gt-badge #{torneoBean.torneoActivo.estado == 'Finalizado' ? 'finalizado' : ''}">
+					#{torneoBean.torneoActivo.estado}
+				</span>
 			</h:panelGroup>
 			<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
 				<span style="font-style: italic; color: var(--texto-dim);">
-					Ninguno seleccionado — haz clic en Activar </span>
+					Ninguno seleccionado — haz clic en Activar
+				</span>
 			</h:panelGroup>
 		</div>
 	</div>
@@ -99,10 +107,11 @@
 
 	<!-- CONTENIDO -->
 	<div class="gt-main">
-		<div class="gt-main-grid">
+		<!-- Grid de dos columnas solo para ADMIN; una columna para VIEWER -->
+		<div class="#{usuarioBean.esAdmin() ? 'gt-main-grid' : ''}">
 
-			<!-- COLUMNA IZQUIERDA: Crear grupo -->
-			<div>
+			<!-- COLUMNA IZQUIERDA: Crear grupo — solo ADMIN -->
+			<h:panelGroup rendered="#{usuarioBean.esAdmin()}" layout="block">
 				<div class="gt-card">
 					<div class="gt-card-header verde-header">
 						<span class="icon">+</span> Crear nuevo grupo
@@ -112,19 +121,18 @@
 						<h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
 							<div class="gt-aviso">
 								<div class="aviso-icon">⚠️</div>
-								<p>No hay ningún torneo activo seleccionado.</p>
-								<br />
+								<p>No hay ningún torneo activo seleccionado.</p><br />
 								<h:link outcome="index">← Volver al inicio y seleccionar un torneo</h:link>
 							</div>
 						</h:panelGroup>
 
 						<h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
 							<h:form id="formCrearGrupo">
-
 								<div class="gt-field">
-									<label for="nombreGrupo"> Nombre del grupo <span
-										style="font-size: 0.72rem; color: var(--texto-dim); font-weight: 400; margin-left: 6px;">
-											(solo letras A - H) </span>
+									<label for="nombreGrupo">Nombre del grupo
+										<span style="font-size:0.72rem; color:var(--texto-dim); font-weight:400; margin-left:6px;">
+											(solo letras A - H)
+										</span>
 									</label>
 									<p:inputText id="nombreGrupo" value="#{grupoBean.nombre}"
 										placeholder="Ej: A, B, C..." required="true"
@@ -143,24 +151,24 @@
 
 								<div class="btn-primario">
 									<p:commandButton value="Crear grupo" icon="pi pi-plus"
-										action="#{grupoBean.crear}" update="formCrearGrupo formGrupos"
+										action="#{grupoBean.crear}"
+										update="formCrearGrupo formGrupos"
 										resetValues="true" />
 								</div>
 
 								<h:panelGroup rendered="#{not empty grupoBean.mensaje}">
-									<div
-										class="gt-msg #{grupoBean.mensaje.startsWith('Error') or grupoBean.mensaje.startsWith('Seleccione') ? 'error' : ''}">
-										#{grupoBean.mensaje}</div>
+									<div class="gt-msg #{grupoBean.mensaje.startsWith('Error') or grupoBean.mensaje.startsWith('Seleccione') ? 'error' : ''}">
+										#{grupoBean.mensaje}
+									</div>
 								</h:panelGroup>
-
 							</h:form>
 						</h:panelGroup>
 
 					</div>
 				</div>
-			</div>
+			</h:panelGroup>
 
-			<!-- COLUMNA DERECHA: Tabla de grupos -->
+			<!-- COLUMNA DERECHA: Tabla de grupos — todos los roles -->
 			<div class="gt-card">
 				<div class="gt-card-header">
 					<span class="icon">🔠</span> Grupos del torneo
@@ -179,11 +187,11 @@
 
 								<p:column headerText="Torneo">
 									<h:outputText
-										value="#{torneoBean.torneoActivo.nombre}
-                                        #{torneoBean.torneoActivo.anio}" />
+										value="#{torneoBean.torneoActivo.nombre} #{torneoBean.torneoActivo.anio}" />
 								</p:column>
 
-								<p:column headerText="ID" style="width:60px; text-align:center;">
+								<p:column headerText="ID"
+									style="width:60px; text-align:center;">
 									<h:outputText value="#{g.id}"
 										style="color:var(--texto-dim); font-size:0.82rem;" />
 								</p:column>
@@ -196,7 +204,6 @@
 									<p>Selecciona un torneo en el inicio para ver sus grupos.</p>
 								</div>
 							</h:panelGroup>
-
 						</h:form>
 					</div>
 				</div>

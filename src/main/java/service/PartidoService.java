@@ -53,7 +53,9 @@ public class PartidoService {
 			return "Un equipo no puede jugar contra sí mismo.";
 		if (fecha == null)
 			return "La fecha es obligatoria.";
-
+		// ← AGREGAR ESTO:
+		if (fecha.isBefore(LocalDate.now()))
+		    return "La fecha no puede ser anterior a hoy.";
 		// Regla 3 — ambos equipos deben ser del mismo grupo
 		if (!equipoService.sonDelMismoGrupo(idEquipoLocal, idEquipoVisitante))
 			return "Los equipos deben pertenecer al mismo grupo.";
@@ -87,6 +89,9 @@ public class PartidoService {
 			return "La fecha es obligatoria.";
 		if (fase == null || fase.trim().isEmpty())
 			return "La fase es obligatoria.";
+		// ← AGREGAR ESTO:
+		if (fecha.isBefore(LocalDate.now()))
+		    return "La fecha no puede ser anterior a hoy.";
 		if (fase.equals("GRUPOS"))
 			return "Use la opción de fase de grupos para ese tipo de partido.";
 		if (!FASES.containsKey(fase))
@@ -180,6 +185,8 @@ public class PartidoService {
 		int creados    = 0;
 		int existentes = 0;
 		LocalDate fecha = fechaInicio;
+		if (fechaInicio.isBefore(LocalDate.now()))
+		    return "La fecha de inicio no puede ser anterior a hoy.";
 
 		for (int i = 0; i < equipos.size(); i++) {
 			for (int j = i + 1; j < equipos.size(); j++) {
@@ -215,6 +222,8 @@ public class PartidoService {
 	}
 
 	public String generarEliminatoria(int idTorneo, LocalDate fecha) {
+		if (fecha.isBefore(LocalDate.now()))
+		    return "La fecha no puede ser anterior a hoy.";
 
 		// 1. Verificar que todos los partidos de grupos tengan resultado
 		if (!partidoRepo.todosConResultado(idTorneo))
@@ -300,7 +309,8 @@ public class PartidoService {
 	}
 
 	public String generarSemifinal(int idTorneo, LocalDate fecha) {
-
+		if (fecha.isBefore(LocalDate.now()))
+		    return "La fecha no puede ser anterior a hoy.";
 		// Validar fecha posterior al último partido de cuartos
 		LocalDate ultimoCuarto = partidoRepo.fechaUltimoPartidoPorFase(idTorneo, "CUARTOS");
 		if (ultimoCuarto != null && !fecha.isAfter(ultimoCuarto))
@@ -347,7 +357,8 @@ public class PartidoService {
 	}
 
 	public String generarFinal(int idTorneo, LocalDate fecha) {
-
+		if (fecha.isBefore(LocalDate.now()))
+		    return "La fecha no puede ser anterior a hoy.";
 		// Validar fecha posterior al último partido de semifinal
 		LocalDate ultimoSemi = partidoRepo.fechaUltimoPartidoPorFase(idTorneo, "SEMIFINAL");
 		if (ultimoSemi != null && !fecha.isAfter(ultimoSemi))
@@ -496,6 +507,8 @@ public class PartidoService {
 	}
 
 	public String generarOctavos(int idTorneo, LocalDate fecha) {
+		if (fecha.isBefore(LocalDate.now()))
+		    return "La fecha no puede ser anterior a hoy.";
 		// Validar fecha posterior al último partido de grupos
 		LocalDate ultimoGrupo = partidoRepo.fechaUltimoPartidoGrupos(idTorneo);
 		if (ultimoGrupo != null && !fecha.isAfter(ultimoGrupo))

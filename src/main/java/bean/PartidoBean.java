@@ -355,6 +355,17 @@ public class PartidoBean implements Serializable {
         mensaje = partidoService.generarOctavos(
             torneoBean.getTorneoActivo().getId(), fechaEliminatoria);
     }
+    
+    public boolean isHayEliminatorias() {
+        if (torneoBean.getTorneoActivo() == null) return false;
+        int id = torneoBean.getTorneoActivo().getId();
+        return partidoRepo.contarPartidosPorFase(id, "OCTAVOS") > 0
+            || partidoRepo.contarPartidosPorFase(id, "CUARTOS") > 0
+            || partidoRepo.contarPartidosPorFase(id, "SEMIFINAL") > 0
+            || partidoRepo.contarPartidosPorFase(id, "FINAL") > 0;
+    }
+    
+    
 
     public LocalDate getFechaSemifinal() { return fechaSemifinal; }
     public void setFechaSemifinal(LocalDate f) { this.fechaSemifinal = f; }

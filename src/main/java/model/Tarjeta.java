@@ -9,6 +9,9 @@ public class Tarjeta {
 	private int minuto;
 	private String nombreJugador; // auxiliar
 	private String nombreEquipo;  // ← NUEVO: para mostrar el equipo del sancionado
+	private String nombreEquipoLocal;
+	private String nombreEquipoVisitante;
+	private String fechaPartido;
 
 	public Tarjeta() {
 	}
@@ -85,4 +88,11 @@ public class Tarjeta {
 	public void setNombreEquipo(String n) {
 		this.nombreEquipo = n;
 	} // ← NUEVO
+	
+	public String getNombreEquipoLocal() { return nombreEquipoLocal; }
+	public String getNombreEquipoVisitante() { return nombreEquipoVisitante; }
+	public String getFechaPartido() { return fechaPartido; }
+	public void setNombreEquipoLocal(String n) { this.nombreEquipoLocal = n; }
+	public void setNombreEquipoVisitante(String n) { this.nombreEquipoVisitante = n; }
+	public void setFechaPartido(String f) { this.fechaPartido = f; }
 }

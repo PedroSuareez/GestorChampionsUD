@@ -2,6 +2,7 @@ package bean;
 
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.inject.Named;
+import jakarta.enterprise.inject.spi.CDI;
 import model.Torneo;
 import service.TorneoService;
 import java.io.Serializable;
@@ -20,10 +21,15 @@ public class TorneoBean implements Serializable {
 	private String mensaje;
 	private Torneo torneoActivo;
 
+	private String passwordBorrar;
+	private Integer idTorneoAEliminar;
+
+	// ── Listar ────────────────────────────────────────────────
 	public List<Torneo> getTorneos() {
 		return service.listarTodos();
 	}
 
+	// ── Crear ─────────────────────────────────────────────────
 	public void crear() {
 		if (nombre == null || nombre.trim().isEmpty()) {
 			mensaje = "El nombre es obligatorio.";
@@ -53,16 +59,61 @@ public class TorneoBean implements Serializable {
 		numeroGrupos = null;
 	}
 
+	// ── Seleccionar ───────────────────────────────────────────
 	public void seleccionar(Torneo t) {
 		this.torneoActivo = t;
 	}
 
+	// ── Finalizar ─────────────────────────────────────────────
 	public void finalizar(int id) {
 		mensaje = service.finalizar(id);
 		if (mensaje == null)
 			mensaje = "Torneo finalizado.";
 		if (torneoActivo != null && torneoActivo.getId() == id)
 			torneoActivo = service.buscarPorId(id);
+	}
+
+	// ── Reactivar ─────────────────────────────────────────────
+	public void reactivar(int id) {
+		mensaje = service.reactivar(id);
+		if (mensaje == null)
+			mensaje = "Torneo reactivado.";
+		if (torneoActivo != null && torneoActivo.getId() == id)
+			torneoActivo = service.buscarPorId(id);
+	}
+
+	// ── Preparar eliminar ─────────────────────────────────────
+	public void prepararEliminar(int id) {
+		this.idTorneoAEliminar = id;
+		this.passwordBorrar = null;
+		this.mensaje = null;
+	}
+
+	// ── Eliminar ──────────────────────────────────────────────
+	public void eliminar() {
+	    if (idTorneoAEliminar == null) {
+	        mensaje = "No se seleccionó torneo.";
+	        return;
+	    }
+	    if (passwordBorrar == null || passwordBorrar.trim().isEmpty()) {
+	        mensaje = "Ingresa tu contraseña.";
+	        return;
+	    }
+	    UsuarioBean usuarioBean = CDI.current().select(UsuarioBean.class).get();
+	    int idUsuarioActivo = usuarioBean.getUsuarioActivo().getId();
+
+	    if (!service.validarPassword(idUsuarioActivo, passwordBorrar)) {
+	        mensaje = "Contraseña incorrecta.";
+	        return;
+	    }
+	    mensaje = service.eliminar(idTorneoAEliminar);
+	    if (mensaje == null) {
+	        mensaje = "Torneo eliminado.";
+	        if (torneoActivo != null && torneoActivo.getId() == idTorneoAEliminar)
+	            torneoActivo = null;
+	        idTorneoAEliminar = null;
+	        passwordBorrar = null;
+	    }
 	}
 
 	// ── Getters y Setters ─────────────────────────────────────
@@ -108,5 +159,21 @@ public class TorneoBean implements Serializable {
 
 	public void setTorneoActivo(Torneo t) {
 		this.torneoActivo = t;
+	}
+
+	public String getPasswordBorrar() {
+		return passwordBorrar;
+	}
+
+	public void setPasswordBorrar(String p) {
+		this.passwordBorrar = p;
+	}
+
+	public Integer getIdTorneoAEliminar() {
+		return idTorneoAEliminar;
+	}
+
+	public void setIdTorneoAEliminar(Integer i) {
+		this.idTorneoAEliminar = i;
 	}
 }

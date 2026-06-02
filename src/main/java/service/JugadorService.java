@@ -1,6 +1,7 @@
 package service;
 
 import model.Jugador;
+import repository.GolRepository;
 import repository.JugadorRepository;
 
 import java.util.List;
@@ -81,5 +82,15 @@ public class JugadorService {
         if (j.isActivo()) return "El jugador ya está activo.";
         boolean ok = repo.reactivar(id);
         return ok ? null : "Error al reactivar el jugador.";
+    }
+    private final GolRepository golRepo = new GolRepository();
+
+    public String avisoDesactivar(int idJugador) {
+        int goles = golRepo.contarPorJugador(idJugador);
+        if (goles > 0)
+            return "⚠️ Este jugador tiene " + goles + " gol(es) registrado(s). "
+                 + "Desactivarlo no borrará sus goles, pero puede generar "
+                 + "inconsistencias en estadísticas si se reactiva en otro equipo.";
+        return null;
     }
 }

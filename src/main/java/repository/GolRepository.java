@@ -122,6 +122,7 @@ public class GolRepository {
                    + "JOIN Partido p ON g.id_partido = p.id "
                    + "WHERE gr.id_torneo = ? "
                    + "GROUP BY j.id, j.nombre, j.apellido, e.nombre "
+                   + "HAVING COUNT(*) > 2 "
                    + "ORDER BY goles DESC, j.apellido ASC";
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -187,5 +188,34 @@ public class GolRepository {
             }
         } catch (SQLException e) { e.printStackTrace(); }
         return lista;
+    }
+    
+    public int contarPorJugador(int idJugador) {
+        String sql = "SELECT COUNT(*) FROM Gol WHERE id_jugador = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idJugador);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return 0;
+    }
+    
+ // ── Contar total de goles del torneo ──────────────────────────
+    public int contarPorTorneo(int idTorneo) {
+        String sql = "SELECT COUNT(*) FROM Gol g "
+                   + "JOIN Jugador j ON g.id_jugador = j.id "
+                   + "JOIN Equipo e ON j.id_equipo = e.id "
+                   + "JOIN Grupo gr ON e.id_grupo = gr.id "
+                   + "WHERE gr.id_torneo = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return 0;
     }
 }

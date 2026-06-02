@@ -100,26 +100,43 @@ public class TarjetaRepository {
 
     public List<Tarjeta> disciplinaPorTorneoFiltrada(int idTorneo) {
         List<Tarjeta> lista = new ArrayList<>();
-        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.id_tipo, tt.tipo_tarjeta, t.minuto, "
+        String sql = "SELECT t.id, t.id_partido, t.id_jugador, t.id_tipo, "
+                   + "       tt.tipo_tarjeta, t.minuto, "
                    + "       CONCAT(j.nombre, ' ', j.apellido) AS nombre_jugador, "
-                   + "       e.nombre AS nombre_equipo "
+                   + "       e.nombre AS nombre_equipo, "
+                   + "       el.nombre AS nombre_equipo_local, "
+                   + "       ev.nombre AS nombre_equipo_visitante, "
+                   + "       DATE_FORMAT(p.fecha, '%d/%m/%Y') AS fecha_partido "
                    + "FROM Tarjeta t "
-                   + "JOIN TipoTarjeta tt ON t.id_tipo = tt.id "
-                   + "JOIN Jugador j ON t.id_jugador = j.id "
-                   + "JOIN Equipo e ON j.id_equipo = e.id "
-                   + "JOIN Grupo g ON e.id_grupo = g.id "
-                   + "JOIN Partido p ON t.id_partido = p.id "
+                   + "JOIN TipoTarjeta tt ON t.id_tipo    = tt.id "
+                   + "JOIN Jugador     j  ON t.id_jugador = j.id "
+                   + "JOIN Equipo      e  ON j.id_equipo  = e.id "
+                   + "JOIN Grupo       g  ON e.id_grupo   = g.id "
+                   + "JOIN Partido     p  ON t.id_partido = p.id "
+                   + "JOIN ParticipacionPartido pp_l "
+                   + "     ON pp_l.id_partido = p.id AND pp_l.id_rol = 1 "
+                   + "JOIN ParticipacionPartido pp_v "
+                   + "     ON pp_v.id_partido = p.id AND pp_v.id_rol = 2 "
+                   + "JOIN Equipo el ON pp_l.id_equipo = el.id "
+                   + "JOIN Equipo ev ON pp_v.id_equipo = ev.id "
                    + "WHERE g.id_torneo = ? "
                    + "ORDER BY tt.tipo_tarjeta DESC, j.apellido ASC";
         try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idTorneo);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) lista.add(mapear(rs));
+                while (rs.next()) {
+                    Tarjeta t = mapear(rs);
+                    t.setNombreEquipoLocal    (rs.getString("nombre_equipo_local"));
+                    t.setNombreEquipoVisitante(rs.getString("nombre_equipo_visitante"));
+                    t.setFechaPartido         (rs.getString("fecha_partido"));
+                    lista.add(t);
+                }
             }
         } catch (SQLException e) { e.printStackTrace(); }
         return lista;
     }
+    
 
     public List<Object[]> masAmarillas(int idTorneo) {
         List<Object[]> lista = new ArrayList<>();

@@ -30,11 +30,7 @@ public class JugadorBean implements Serializable {
 	private String mensaje;
 
 	// ── Listar jugadores del equipo seleccionado ──────────────
-	public List<Jugador> getJugadoresPorEquipo() {
-	    int id = idEquipoFiltro > 0 ? idEquipoFiltro : idEquipo;
-	    if (id <= 0) return List.of();
-	    return jugadorService.listarPorEquipo(id);
-	}
+
 
 	// ── Equipos disponibles para el formulario ────────────────
 	public List<Equipo> getEquipos() {
@@ -67,11 +63,41 @@ public class JugadorBean implements Serializable {
 	    mensaje = (error == null) ? "Jugador reactivado correctamente." : "Error: " + error;
 	}
 	
+	private String filtroNombre = "";
+
+	public String getFiltroNombre() { return filtroNombre; }
+	public void setFiltroNombre(String f) { this.filtroNombre = f; }
+
+	public List<Jugador> getJugadoresPorEquipo() {
+	    int id = idEquipoFiltro > 0 ? idEquipoFiltro : idEquipo;
+	    if (id <= 0) return List.of();
+	    List<Jugador> lista = jugadorService.listarPorEquipo(id);
+	    if (filtroNombre != null && !filtroNombre.trim().isEmpty()) {
+	        String f = filtroNombre.trim().toLowerCase();
+	        lista = lista.stream()
+	            .filter(j -> j.getNombreCompleto().toLowerCase().contains(f))
+	            .collect(java.util.stream.Collectors.toList());
+	    }
+	    return lista;
+	}
+
+	public String getAvisoDesactivar(int idJugador) {
+	    return jugadorService.avisoDesactivar(idJugador);
+	}
+
+	// Para saber si el equipo del filtro está baneado
+	public boolean isEquipoFiltroActivo() {
+	    if (idEquipoFiltro <= 0) return true;
+	    Equipo e = equipoService.buscarPorId(idEquipoFiltro);
+	    return e == null || e.isActivo();
+	}
+	
 	private int idEquipoFiltro;
 
 	public int getIdEquipoFiltro() { return idEquipoFiltro; }
 	public void setIdEquipoFiltro(int v) { this.idEquipoFiltro = v; }
 
+	
 
 
 	// ── Getters y Setters ─────────────────────────────────────

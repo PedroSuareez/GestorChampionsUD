@@ -88,4 +88,31 @@ public class TorneoRepository {
         t.setNumeroGrupos           ((Integer) rs.getObject("numero_grupos"));
         return t;
     }
+    
+    
+    public boolean eliminar(int id) {
+        String sql = "DELETE FROM torneo WHERE id = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    public boolean validarPassword(int idUsuario, String passwordIngresada) {
+        String sql = "SELECT COUNT(*) FROM Usuario WHERE id = ? AND password_hash = SHA2(?, 256)";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            ps.setString(2, passwordIngresada);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() && rs.getInt(1) > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

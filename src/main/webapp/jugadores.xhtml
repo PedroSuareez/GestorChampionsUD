@@ -8,6 +8,66 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>GoalTrack Champions — Jugadores</title>
 	<h:outputStylesheet library="css" name="estilo.css" />
+	<style>
+.ui-datatable tbody tr, .ui-datatable tbody tr.ui-datatable-even,
+	.ui-datatable tbody tr.ui-datatable-odd {
+	background: #111920 !important;
+}
+
+.ui-datatable tbody tr td, .ui-datatable tbody tr.ui-datatable-even td,
+	.ui-datatable tbody tr.ui-datatable-odd td {
+	background: #111920 !important;
+	color: #e2e8f0 !important;
+	border-color: #1a2535 !important;
+}
+
+.ui-datatable tbody tr:hover td {
+	background: rgba(34, 197, 94, 0.04) !important;
+}
+
+.aviso-baneado {
+	background: rgba(239, 68, 68, 0.12);
+	border: 1px solid #ef4444;
+	border-radius: 8px;
+	padding: 10px 16px;
+	color: #fca5a5;
+	font-size: 0.88rem;
+	margin: 0 16px 12px 16px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.badge-baneado {
+	background: rgba(239, 68, 68, 0.18);
+	color: #f87171;
+	border: 1px solid #ef4444;
+	border-radius: 4px;
+	padding: 2px 7px;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	margin-left: 6px;
+	vertical-align: middle;
+}
+
+.gt-search-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 16px 0 16px;
+}
+
+.gt-search-bar input {
+	flex: 1;
+	background: #0d1b26;
+	border: 1px solid #1e3a4a;
+	border-radius: 6px;
+	color: #e2e8f0;
+	padding: 7px 12px;
+	font-size: 0.9rem;
+}
+</style>
 </h:head>
 
 <h:body>
@@ -34,21 +94,32 @@
 				</h1>
 				<p>Sistema de Gestión de Torneos de Fútbol</p>
 			</div>
-			<div class="gt-user-block">
-				<div class="gt-avatar">
-					<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-                        <circle cx="18" cy="18" r="18" fill="#1c2230" />
-                        <circle cx="18" cy="14" r="6" fill="#475569" />
-                        <ellipse cx="18" cy="30" rx="10" ry="7"
-							fill="#475569" />
-                    </svg>
+
+			<h:form id="formHeader"
+				style="display:flex; align-items:center; gap:10px;">
+				<div class="gt-user-block">
+					<div class="gt-avatar">
+						<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                            <circle cx="18" cy="18" r="18"
+								fill="#1c2230" />
+                            <circle cx="18" cy="14" r="6" fill="#475569" />
+                            <ellipse cx="18" cy="30" rx="10" ry="7"
+								fill="#475569" />
+                        </svg>
+					</div>
+					<div class="gt-user-info">
+						<span class="gt-user-name"> <h:outputText
+								value="#{usuarioBean.usuarioActivo.nombre}" />
+						</span> <span class="gt-user-role"> <h:outputText
+								value="#{usuarioBean.usuarioActivo.rol.rol}" />
+						</span>
+					</div>
 				</div>
-				<div class="gt-user-info">
-					<span class="gt-user-name">Administrador</span> <span
-						class="gt-user-role">Administrador</span>
+				<div class="btn-desactivar">
+					<p:commandButton value="Salir" action="#{usuarioBean.logout}"
+						icon="pi pi-sign-out" ajax="false" />
 				</div>
-				<span class="gt-user-chevron">&#8964;</span>
-			</div>
+			</h:form>
 		</div>
 	</div>
 
@@ -80,10 +151,10 @@
 
 	<!-- CONTENIDO -->
 	<div class="gt-main">
-		<div class="gt-main-grid">
+		<div class="#{usuarioBean.esAdmin() ? 'gt-main-grid' : ''}">
 
-			<!-- COLUMNA IZQUIERDA: Formulario -->
-			<div>
+			<!-- COLUMNA IZQUIERDA: Formulario — solo ADMIN y SUPERADMIN -->
+			<h:panelGroup rendered="#{usuarioBean.esAdmin()}" layout="block">
 				<div class="gt-card">
 					<div class="gt-card-header verde-header">
 						<span class="icon">+</span> Registrar jugador
@@ -106,10 +177,11 @@
 									<label for="nombreJ">Nombre</label>
 									<p:inputText id="nombreJ" value="#{jugadorBean.nombre}"
 										placeholder="Ej: Kylian" required="true"
-										requiredMessage="El nombre es obligatorio." maxlength="100"
-										validatorMessage="Solo letras, espacios y guiones. Mínimo 2 caracteres.">
-										<f:validateLength minimum="2" maximum="100" />
-										<f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.']+$" />
+										requiredMessage="El nombre es obligatorio." maxlength="50">
+										<f:validateLength minimum="2" maximum="50" />
+										<f:validateRegex
+											pattern="^(?!.*\s{2})(?!.*(.)\1{2})[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+(?:\s[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+)*$"
+											validatorMessage="Nombre inválido: solo letras, mínimo 2 caracteres, sin repetir la misma letra más de 2 veces seguidas." />
 									</p:inputText>
 									<p:message for="nombreJ" />
 								</div>
@@ -118,18 +190,19 @@
 									<label for="apellidoJ">Apellido</label>
 									<p:inputText id="apellidoJ" value="#{jugadorBean.apellido}"
 										placeholder="Ej: Mbappé" required="true"
-										requiredMessage="El apellido es obligatorio." maxlength="100"
-										validatorMessage="Solo letras, espacios y guiones. Mínimo 2 caracteres.">
-										<f:validateLength minimum="2" maximum="30" />
-										<f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.']+$" />
+										requiredMessage="El apellido es obligatorio." maxlength="50">
+										<f:validateLength minimum="2" maximum="50" />
+										<f:validateRegex
+											pattern="^(?!.*\s{2})(?!.*(.)\1{2})[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+(?:\s[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]+)*$"
+											validatorMessage="Apellido inválido: solo letras, mínimo 2 caracteres, sin repetir la misma letra más de 2 veces seguidas." />
 									</p:inputText>
 									<p:message for="apellidoJ" />
 								</div>
 
 								<div class="gt-field">
-									<label for="camisetaJ"> Número de camiseta <span
-										style="font-size: 0.72rem; color: var(--texto-dim); font-weight: 400; margin-left: 6px;">
-											(1 - 99) </span>
+									<label for="camisetaJ">Número de camiseta <span
+										style="font-size: 0.72rem; color: var(--texto-dim); font-weight: 400; margin-left: 6px;">(1
+											- 99)</span>
 									</label>
 									<p:inputText id="camisetaJ"
 										value="#{jugadorBean.numeroCamiseta}" placeholder="Ej: 10"
@@ -167,7 +240,8 @@
 										<f:selectItem itemLabel="— Seleccione un equipo —"
 											itemValue="0" noSelectionOption="true" />
 										<f:selectItems value="#{jugadorBean.equipos}" var="equipo"
-											itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
+											itemLabel="#{equipo.nombre}#{!equipo.activo ? ' ⛔ BANEADO' : ''}"
+											itemValue="#{equipo.id}" itemDisabled="#{!equipo.activo}" />
 									</p:selectOneMenu>
 									<p:message for="equipoJ" />
 								</div>
@@ -189,9 +263,9 @@
 
 					</div>
 				</div>
-			</div>
+			</h:panelGroup>
 
-			<!-- COLUMNA DERECHA: Tabla jugadores -->
+			<!-- COLUMNA DERECHA: Tabla jugadores — todos los roles -->
 			<div class="gt-card">
 				<div class="gt-card-header">
 					<span class="icon">👤</span> Jugadores del equipo
@@ -199,21 +273,51 @@
 				<div class="gt-card-body no-pad">
 					<h:panelGroup id="panelTabla" layout="block">
 
+						<!-- Filtro por equipo + búsqueda por nombre -->
 						<div class="gt-filtro-bar">
 							<h:form id="formFiltro"
-								style="display:flex; align-items:center; gap:12px; width:100%;">
-								<label>Ver equipo:</label>
-								<p:selectOneMenu value="#{jugadorBean.idEquipoFiltro}"
-									style="flex:1; min-width:220px;"
-									rendered="#{torneoBean.torneoActivo != null}">
-									<f:selectItem itemLabel="— Seleccione un equipo —"
-										itemValue="0" noSelectionOption="true" />
-									<f:selectItems value="#{jugadorBean.equipos}" var="equipo"
-										itemLabel="#{equipo.nombre}" itemValue="#{equipo.id}" />
-									<p:ajax update="panelTabla" />
-								</p:selectOneMenu>
+								style="display:flex; flex-direction:column; gap:10px; width:100%;">
+
+								<div style="display: flex; align-items: center; gap: 12px;">
+									<label>Ver equipo:</label>
+									<p:selectOneMenu value="#{jugadorBean.idEquipoFiltro}"
+										style="flex:1; min-width:220px;"
+										rendered="#{torneoBean.torneoActivo != null}">
+										<f:selectItem itemLabel="— Seleccione un equipo —"
+											itemValue="0" noSelectionOption="true" />
+										<f:selectItems value="#{jugadorBean.equipos}" var="equipo"
+											itemLabel="#{equipo.nombre}#{!equipo.activo ? ' ⛔ BANEADO' : ''}"
+											itemValue="#{equipo.id}" />
+										<p:ajax update="panelTabla" />
+									</p:selectOneMenu>
+								</div>
+
+								<!-- Buscador por nombre -->
+								<div style="display: flex; align-items: center; gap: 8px;"
+									rendered="#{jugadorBean.idEquipoFiltro > 0}">
+									<span class="pi pi-search"
+										style="color: var(--verde); font-size: 1rem;" />
+									<p:inputText value="#{jugadorBean.filtroNombre}"
+										placeholder="Buscar jugador por nombre..."
+										style="flex:1; background:#0d1b26; border:1px solid #1e3a4a;
+                                               border-radius:6px; color:#e2e8f0; padding:7px 12px;">
+										<p:ajax event="keyup" update="panelTabla" delay="300" />
+									</p:inputText>
+								</div>
+
 							</h:form>
 						</div>
+
+						<!-- Aviso equipo baneado -->
+						<h:panelGroup
+							rendered="#{jugadorBean.idEquipoFiltro > 0 and !jugadorBean.equipoFiltroActivo}"
+							layout="block">
+							<div class="aviso-baneado">
+								⛔ <strong>Este equipo está baneado.</strong> Sus jugadores
+								siguen registrados pero el equipo no puede participar
+								activamente.
+							</div>
+						</h:panelGroup>
 
 						<div class="gt-table-wrap">
 							<h:form id="formJugadores">
@@ -228,6 +332,9 @@
 									<p:column headerText="Jugador" style="min-width:150px;">
 										<h:outputText value="#{j.nombre} #{j.apellido}"
 											style="font-weight:600;" />
+										<h:panelGroup rendered="#{!j.activo}">
+											<span class="badge-baneado">INACTIVO</span>
+										</h:panelGroup>
 									</p:column>
 
 									<p:column headerText="Posición"
@@ -251,26 +358,40 @@
 										</h:panelGroup>
 									</p:column>
 
+									<!-- Acción — solo SUPERADMIN -->
 									<p:column headerText="Acción"
-										style="width:140px; text-align:center;">
-										<div class="btn-desactivar">
-											<p:commandButton value="Desactivar" icon="pi pi-ban"
-												action="#{jugadorBean.desactivar(j.id)}"
-												update="panelTabla formCrearJugador" rendered="#{j.activo}">
-												<p:confirm header="¿Desactivar jugador?"
-													message="#{j.nombre} #{j.apellido} será marcado como inactivo. ¿Continuar?"
-													icon="pi pi-exclamation-triangle" />
-											</p:commandButton>
-										</div>
-										<div class="btn-reactivar">
-											<p:commandButton value="Reactivar" icon="pi pi-check-circle"
-												action="#{jugadorBean.reactivar(j.id)}"
-												update="panelTabla formCrearJugador" rendered="#{!j.activo}">
-												<p:confirm header="¿Reactivar jugador?"
-													message="#{j.nombre} #{j.apellido} volverá a estar activo. ¿Continuar?"
-													icon="pi pi-exclamation-triangle" />
-											</p:commandButton>
-										</div>
+										style="width:160px; text-align:center;"
+										rendered="#{usuarioBean.esSuperAdmin()}">
+
+										<!-- Desactivar con aviso de goles -->
+										<h:panelGroup rendered="#{j.activo}" layout="block">
+											<div class="btn-desactivar">
+												<p:commandButton value="Desactivar" icon="pi pi-ban"
+													action="#{jugadorBean.desactivar(j.id)}"
+													update="panelTabla formCrearJugador"
+													title="#{jugadorBean.getAvisoDesactivar(j.id)}">
+													<p:confirm header="¿Desactivar jugador?"
+														message="#{jugadorBean.getAvisoDesactivar(j.id) != null ?
+                                                            jugadorBean.getAvisoDesactivar(j.id) :
+                                                            j.nombre.concat(' ').concat(j.apellido).concat(' será marcado como inactivo.')}"
+														icon="pi pi-exclamation-triangle" />
+												</p:commandButton>
+											</div>
+										</h:panelGroup>
+
+										<!-- Reactivar -->
+										<h:panelGroup rendered="#{!j.activo}" layout="block">
+											<div class="btn-reactivar">
+												<p:commandButton value="Reactivar" icon="pi pi-check-circle"
+													action="#{jugadorBean.reactivar(j.id)}"
+													update="panelTabla formCrearJugador">
+													<p:confirm header="¿Reactivar jugador?"
+														message="#{j.nombre} #{j.apellido} volverá a estar activo. ¿Continuar?"
+														icon="pi pi-exclamation-triangle" />
+												</p:commandButton>
+											</div>
+										</h:panelGroup>
+
 									</p:column>
 
 								</p:dataTable>
@@ -298,7 +419,7 @@
 		Rincón &amp; Erick Mauricio Farfán Díaz</div>
 
 	<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-		<p:commandButton value="Sí, desactivar" type="button"
+		<p:commandButton value="Sí, confirmar" type="button"
 			styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
 		<p:commandButton value="Cancelar" type="button"
 			styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />

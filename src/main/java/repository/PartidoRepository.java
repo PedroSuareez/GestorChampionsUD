@@ -417,4 +417,33 @@ public class PartidoRepository {
         p.setNombreGrupoVisitante(rs.getString("grupo_visitante"));
         return p;
     }
+    
+    
+ // ── Contar partidos jugados (con al menos un gol) ─────────────
+    public int contarJugados(int idTorneo) {
+        String sql = "SELECT COUNT(DISTINCT id_partido) FROM Gol g "
+                   + "JOIN Partido p ON g.id_partido = p.id "
+                   + "WHERE p.id_torneo = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return 0;
+    }
+
+    // ── Contar total de partidos del torneo ───────────────────────
+    public int contarTotalPorTorneo(int idTorneo) {
+        String sql = "SELECT COUNT(*) FROM Partido WHERE id_torneo = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idTorneo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return 0;
+    }
 }

@@ -17,13 +17,62 @@
     <!-- ── HEADER ─────────────────────────────────────────── -->
     <div class="gt-header">
         <div class="gt-header-inner">
-            <span class="gt-logo">⚽ GoalTrack Champions</span>
-            <span class="gt-torneo-activo">
-                <h:outputText value="Torneo: #{torneoBean.torneoActivo.nombre}"
-                              rendered="#{torneoBean.torneoActivo != null}"/>
-                <h:outputText value="Sin torneo seleccionado"
-                              rendered="#{torneoBean.torneoActivo == null}"/>
-            </span>
+
+            <!-- Logo -->
+            <div class="gt-logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10"
+                            stroke="#22c55e" stroke-width="1.5"/>
+                    <path d="M12 2 L14 8 L20 8 L15 12 L17 18 L12 14 L7 18 L9 12 L4 8 L10 8 Z"
+                          fill="#22c55e" opacity="0.7"/>
+                </svg>
+            </div>
+
+            <!-- Título -->
+            <div class="gt-title-block">
+                <h1>Goal<span class="verde">Track</span> Champions</h1>
+                <p>Sistema de Gestión de Torneos de Fútbol</p>
+            </div>
+
+            <!-- Usuario logueado -->
+            <h:panelGroup styleClass="gt-user-block"
+                          layout="block"
+                          rendered="#{usuarioBean.logueado}">
+                <div class="gt-avatar">
+                    <svg width="36" height="36" viewBox="0 0 36 36">
+                        <circle cx="18" cy="18" r="18" fill="#1a2535"/>
+                        <circle cx="18" cy="14" r="6" fill="#475569"/>
+                        <ellipse cx="18" cy="28" rx="10" ry="6" fill="#475569"/>
+                    </svg>
+                </div>
+                <div class="gt-user-info">
+                    <span class="gt-user-name">
+                        <h:outputText value="#{usuarioBean.usuarioActivo.nombre}"/>
+                    </span>
+                    <span class="gt-user-role">
+                        <h:outputText value="#{usuarioBean.usuarioActivo.rol.rol}"/>
+                    </span>
+                </div>
+                <span class="gt-user-chevron">›</span>
+            </h:panelGroup>
+
+        </div>
+    </div>
+
+    <!-- ── TORNEO ACTIVO BAR ───────────────────────────────── -->
+    <div class="gt-activo-bar">
+        <div class="gt-activo-bar-inner">
+            <span>Torneo activo:</span>
+            <h:panelGroup rendered="#{torneoBean.torneoActivo != null}">
+                <span class="gt-activo-nombre">
+                    <h:outputText value="#{torneoBean.torneoActivo.nombre}"/>
+                </span>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{torneoBean.torneoActivo == null}">
+                <span style="color:var(--texto-dim); font-style:italic;">
+                    Ninguno seleccionado — haz clic en Activar
+                </span>
+            </h:panelGroup>
         </div>
     </div>
 
@@ -35,6 +84,26 @@
         <p:menuitem value="Jugadores"    url="/jugadores.xhtml"    icon="pi pi-user"/>
         <p:menuitem value="Partidos"     url="/partidos.xhtml"     icon="pi pi-calendar"/>
         <p:menuitem value="Estadísticas" url="/estadisticas.xhtml" icon="pi pi-chart-bar"/>
+
+        <ui:fragment rendered="#{usuarioBean.esAdmin()}">
+            <p:menuitem value="Clasificados" url="/clasificados.xhtml"
+                        icon="pi pi-star"/>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{usuarioBean.esSuperAdmin()}">
+            <p:menuitem value="Usuarios" url="/usuarios.xhtml"
+                        icon="pi pi-lock"/>
+        </ui:fragment>
+
+        <f:facet name="options">
+            <h:form>
+                <p:commandButton value="Cerrar sesión"
+                                 action="#{usuarioBean.logout}"
+                                 icon="pi pi-sign-out"
+                                 styleClass="btn-desactivar"
+                                 ajax="false"/>
+            </h:form>
+        </f:facet>
     </p:menubar>
 
     <!-- ── CONTENIDO ─────────────────────────────────────── -->

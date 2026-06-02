@@ -56,21 +56,33 @@
 				</h1>
 				<p>Sistema de Gestión de Torneos de Fútbol</p>
 			</div>
-			<div class="gt-user-block">
-				<div class="gt-avatar">
-					<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-                        <circle cx="18" cy="18" r="18" fill="#1c2230" />
-                        <circle cx="18" cy="14" r="6" fill="#475569" />
-                        <ellipse cx="18" cy="30" rx="10" ry="7"
-							fill="#475569" />
-                    </svg>
+
+			<!-- Header dinámico con usuario real + logout -->
+			<h:form id="formHeader"
+				style="display:flex; align-items:center; gap:10px;">
+				<div class="gt-user-block">
+					<div class="gt-avatar">
+						<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                            <circle cx="18" cy="18" r="18"
+								fill="#1c2230" />
+                            <circle cx="18" cy="14" r="6" fill="#475569" />
+                            <ellipse cx="18" cy="30" rx="10" ry="7"
+								fill="#475569" />
+                        </svg>
+					</div>
+					<div class="gt-user-info">
+						<span class="gt-user-name"> <h:outputText
+								value="#{usuarioBean.usuarioActivo.nombre}" />
+						</span> <span class="gt-user-role"> <h:outputText
+								value="#{usuarioBean.usuarioActivo.rol.rol}" />
+						</span>
+					</div>
 				</div>
-				<div class="gt-user-info">
-					<span class="gt-user-name">Administrador</span> <span
-						class="gt-user-role">Administrador</span>
+				<div class="btn-desactivar">
+					<p:commandButton value="Salir" action="#{usuarioBean.logout}"
+						icon="pi pi-sign-out" ajax="false" />
 				</div>
-				<span class="gt-user-chevron">&#8964;</span>
-			</div>
+			</h:form>
 		</div>
 	</div>
 
@@ -102,10 +114,10 @@
 
 	<!-- CONTENIDO -->
 	<div class="gt-main">
-		<div class="gt-main-grid">
+		<div class="#{usuarioBean.esAdmin() ? 'gt-main-grid' : ''}">
 
-			<!-- COLUMNA IZQUIERDA: Registrar equipo -->
-			<div>
+			<!-- COLUMNA IZQUIERDA: Registrar equipo — solo ADMIN y SUPERADMIN -->
+			<h:panelGroup rendered="#{usuarioBean.esAdmin()}" layout="block">
 				<div class="gt-card">
 					<div class="gt-card-header verde-header">
 						<span class="icon">+</span> Registrar equipo
@@ -129,8 +141,9 @@
 									<p:inputText id="nombreEquipo" value="#{equipoBean.nombre}"
 										placeholder="Ej: Real Madrid" required="true"
 										requiredMessage="El nombre es obligatorio." maxlength="100"
-										validatorMessage="Solo letras, espacios y guiones.">
-										<f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.,']+$" />
+										validatorMessage="Nombre inválido: use solo letras, mínimo 3 caracteres, sin repetir la misma letra más de 2 veces seguidas.">
+										<f:validateRegex
+											pattern="^(?!.*(.)\1{2,})[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.,']{3,100}$" />
 									</p:inputText>
 									<p:message for="nombreEquipo" />
 								</div>
@@ -140,8 +153,9 @@
 									<p:inputText id="ciudadEquipo" value="#{equipoBean.ciudad}"
 										placeholder="Ej: Madrid" required="true"
 										requiredMessage="La ciudad es obligatoria." maxlength="100"
-										validatorMessage="Solo letras, espacios y guiones.">
-										<f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.,']+$" />
+										validatorMessage="Ciudad inválida: use solo letras, mínimo 3 caracteres, sin repetir la misma letra más de 2 veces seguidas.">
+										<f:validateRegex
+											pattern="^(?!.*(.)\1{2,})[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\-\.,']{3,100}$" />
 									</p:inputText>
 									<p:message for="ciudadEquipo" />
 								</div>
@@ -181,9 +195,9 @@
 
 					</div>
 				</div>
-			</div>
+			</h:panelGroup>
 
-			<!-- COLUMNA DERECHA: Tabla equipos -->
+			<!-- COLUMNA DERECHA: Tabla equipos — todos los roles -->
 			<div class="gt-card">
 				<div class="gt-card-header">
 					<span class="icon">🛡️</span> Equipos del torneo
@@ -198,12 +212,12 @@
 
 									<!-- Cabecera del grupo -->
 									<div class="eq-grupo-header">
-										<span class="eq-grupo-chip">#{entrada.key}</span> <span
-											class="eq-grupo-label">Grupo #{entrada.key}</span>
+										<span class="eq-grupo-chip">#{entrada.nombreGrupo}</span> <span
+											class="eq-grupo-label">Grupo #{entrada.nombreGrupo}</span>
 									</div>
 
 									<!-- Tabla del grupo -->
-									<p:dataTable value="#{entrada.value}" var="e"
+									<p:dataTable value="#{entrada.equipos}" var="e"
 										emptyMessage="Sin equipos en este grupo.">
 
 										<p:column headerText="Equipo" style="min-width:140px;">
@@ -211,7 +225,7 @@
 										</p:column>
 
 										<p:column headerText="Ciudad" style="min-width:120px;">
-											<h:outputText value="#{e.ciudad}" />
+											<h:outputText value="#{e.nombreCiudad}" />
 										</p:column>
 
 										<p:column headerText="Estado"
@@ -224,13 +238,15 @@
 											</h:panelGroup>
 										</p:column>
 
+										<!-- Acción — solo SUPERADMIN -->
 										<p:column headerText="Acción"
-											style="width:140px; text-align:center;">
+											style="width:140px; text-align:center;"
+											rendered="#{usuarioBean.esSuperAdmin()}">
 											<div class="btn-desactivar">
-												<p:commandButton value="Desactivar" icon="pi pi-ban"
+												<p:commandButton value="Banear" icon="pi pi-ban"
 													action="#{equipoBean.desactivar(e.id)}"
 													update="formEquipos formCrearEquipo" rendered="#{e.activo}">
-													<p:confirm header="¿Desactivar equipo?"
+													<p:confirm header="¿Banear equipo?"
 														message="El equipo #{e.nombre} será marcado como inactivo. ¿Continuar?"
 														icon="pi pi-exclamation-triangle" />
 												</p:commandButton>
@@ -273,7 +289,7 @@
 		Rincón &amp; Erick Mauricio Farfán Díaz</div>
 
 	<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-		<p:commandButton value="Sí, desactivar" type="button"
+		<p:commandButton value="Sí, confirmar" type="button"
 			styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
 		<p:commandButton value="Cancelar" type="button"
 			styleClass="ui-confirmdialog-no ui-button-flat" icon="pi pi-times" />

@@ -70,12 +70,27 @@ public class EquipoBean implements Serializable {
         mensaje = (error == null) ? "Equipo desactivado correctamente." : "Error: " + error;
     }
     
-    public java.util.Map<String, List<Equipo>> getEquiposAgrupados() {
+    public static class GrupoEquipos {
+        private final String nombreGrupo;
+        private final List<Equipo> equipos;
+        public GrupoEquipos(String nombreGrupo, List<Equipo> equipos) {
+            this.nombreGrupo = nombreGrupo;
+            this.equipos = equipos;
+        }
+        public String getNombreGrupo() { return nombreGrupo; }
+        public List<Equipo> getEquipos() { return equipos; }
+    }
+
+    public List<GrupoEquipos> getEquiposAgrupados() {
         java.util.Map<String, List<Equipo>> mapa = new java.util.LinkedHashMap<>();
         for (Equipo e : getEquipos()) {
             mapa.computeIfAbsent(e.getNombreGrupo(), k -> new java.util.ArrayList<>()).add(e);
         }
-        return mapa;
+        List<GrupoEquipos> resultado = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, List<Equipo>> entry : mapa.entrySet()) {
+            resultado.add(new GrupoEquipos(entry.getKey(), entry.getValue()));
+        }
+        return resultado;
     }
     
     public void reactivar(int id) {

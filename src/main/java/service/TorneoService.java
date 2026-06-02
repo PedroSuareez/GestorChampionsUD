@@ -46,5 +46,27 @@ public class TorneoService {
         boolean ok = repo.cambiarEstado(idTorneo, "Finalizado");
         return ok ? null : "Error al finalizar el torneo.";
     }
+    
+    public String reactivar(int idTorneo) {
+        Torneo t = repo.buscarPorId(idTorneo);
+        if (t == null)
+            return "Torneo no encontrado.";
+        if ("Activo".equals(t.getEstado()))
+            return "El torneo ya está activo.";
+        boolean ok = repo.cambiarEstado(idTorneo, "Activo");
+        return ok ? null : "Error al reactivar el torneo.";
+    }
+
+    public String eliminar(int idTorneo) {
+        Torneo t = repo.buscarPorId(idTorneo);
+        if (t == null)
+            return "Torneo no encontrado.";
+        boolean ok = repo.eliminar(idTorneo);
+        return ok ? null : "Error al eliminar el torneo.";
+    }
+    
+    public boolean validarPassword(int idUsuario, String password) {
+        return repo.validarPassword(idUsuario, password);
+    }
   
 }

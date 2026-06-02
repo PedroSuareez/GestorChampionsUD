@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Consola de Consultas · GoalTrack</title>
+	<h:outputStylesheet library="css" name="estilo.css" />
+</h:head>
+
+<h:body>
+
+	<!-- HEADER -->
+	<div class="gt-header">
+		<div class="gt-header-inner">
+			<div class="gt-logo">
+				<svg viewBox="0 0 48 48" fill="none"
+					xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+                    <path
+						d="M24 4L6 13v12c0 10.5 7.7 20.3 18 22.7C35.3 45.3 43 35.5 43 25V13L24 4z"
+						fill="#16a34a" stroke="#22c55e" stroke-width="1.5" />
+                    <circle cx="24" cy="24" r="9" fill="#0d2b0d"
+						stroke="#22c55e" stroke-width="1.2" />
+                    <polygon
+						points="24,16 26,22 32,22 27,26 29,32 24,28 19,32 21,26 16,22 22,22"
+						fill="#22c55e" />
+                </svg>
+			</div>
+			<div class="gt-title-block">
+				<h1>
+					<span class="verde">Goal</span>Track Champions
+				</h1>
+				<p>Sistema de Gestión de Torneos de Fútbol</p>
+			</div>
+			<h:form id="formHeader"
+				style="display:flex; align-items:center; gap:10px;">
+				<div class="gt-user-block">
+					<div class="gt-avatar">
+						<svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                            <circle cx="18" cy="18" r="18"
+								fill="#1c2230" />
+                            <circle cx="18" cy="14" r="6" fill="#475569" />
+                            <ellipse cx="18" cy="30" rx="10" ry="7"
+								fill="#475569" />
+                        </svg>
+					</div>
+					<div class="gt-user-info">
+						<span class="gt-user-name"> <h:outputText
+								value="#{usuarioBean.usuarioActivo.nombre}" />
+						</span> <span class="gt-user-role"> <h:outputText
+								value="#{usuarioBean.usuarioActivo.rol.rol}" />
+						</span>
+					</div>
+				</div>
+				<div class="btn-desactivar">
+					<p:commandButton value="Salir" action="#{usuarioBean.logout}"
+						icon="pi pi-sign-out" ajax="false" />
+				</div>
+			</h:form>
+		</div>
+	</div>
+
+	<!-- BREADCRUMB -->
+	<div class="gt-breadcrumb">
+		<h:link outcome="index" value="Inicio" />
+		<span>›</span> <span class="current">Consola de Consultas</span>
+	</div>
+
+	<!-- CONTENIDO -->
+	<div class="gt-main">
+		<h:form id="frmConsola">
+			<div
+				style="display: flex; flex-direction: column; gap: 20px; max-width: 1100px; margin: 0 auto;">
+
+				<!-- CARD: Input -->
+				<div class="gt-card">
+					<div class="gt-card-header morado-header">Consulta en
+						lenguaje natural</div>
+					<div class="gt-card-body">
+						<div class="gt-field">
+							<label for="pregunta">¿Qué deseas consultar?</label>
+							<p:inputTextarea id="pregunta" value="#{consolaBean.pregunta}"
+								rows="3"
+								placeholder="Ej: ¿Cuáles son los 5 máximos goleadores? ¿Qué equipos clasificaron en cuartos?"
+								style="width:100%; font-size:0.92rem; resize:vertical;" />
+						</div>
+						<div style="display: flex; gap: 10px;">
+							<div class="btn-guardar" style="flex: 1;">
+								<p:commandButton value="Consultar"
+									action="#{consolaBean.consultar}" update="frmConsola"
+									icon="pi pi-search" />
+							</div>
+							<div class="btn-desactivar" style="min-width: 130px;">
+								<p:commandButton value="Limpiar" action="#{consolaBean.limpiar}"
+									update="frmConsola" icon="pi pi-times" immediate="true" />
+							</div>
+							<h:panelGroup
+								rendered="#{not empty consolaBean.sqlGenerado and not consolaBean.mostrarSQL}">
+								<p:commandButton value="Ver" action="#{consolaBean.verSQL}"
+									update="frmConsola" icon="pi pi-code"
+									style="background:rgba(168,85,247,0.15) !important;
+               border:1px solid rgba(168,85,247,0.35) !important;
+               color:#c084fc !important;
+               font-weight:700 !important;
+               border-radius:8px !important;
+               padding:10px 18px !important;" />
+							</h:panelGroup>
+							<h:panelGroup
+								rendered="#{not empty consolaBean.sqlGenerado and consolaBean.mostrarSQL}">
+								<p:commandButton value="Ocultar"
+									action="#{consolaBean.ocultarSQL}" update="frmConsola"
+									icon="pi pi-eye-slash"
+									style="background:rgba(168,85,247,0.25) !important;
+               border:1px solid rgba(168,85,247,0.55) !important;
+               color:#c084fc !important;
+               font-weight:700 !important;
+               border-radius:8px !important;
+               padding:10px 18px !important;" />
+							</h:panelGroup>
+						</div>
+					</div>
+				</div>
+
+				<!-- Error -->
+				<h:panelGroup layout="block"
+					rendered="#{not empty consolaBean.mensajeError}">
+					<div class="gt-msg error">⚠ #{consolaBean.mensajeError}</div>
+				</h:panelGroup>
+
+				<!-- SQL generado -->
+				<h:panelGroup layout="block"
+					rendered="#{consolaBean.mostrarSQL and not empty consolaBean.sqlGenerado}">
+					<div class="gt-card">
+						<div class="gt-card-header morado-header">Consulta
+							encontrada y usada</div>
+						<div class="gt-card-body">
+							<pre
+								style="margin: 0; font-family: monospace; font-size: 0.84rem; color: #c084fc; white-space: pre-wrap; word-break: break-word; background: rgba(168, 85, 247, 0.05); border: 1px solid rgba(168, 85, 247, 0.15); border-radius: 8px; padding: 14px;">
+                                <h:outputText
+									value="#{consolaBean.sqlGenerado}" />
+                            </pre>
+						</div>
+					</div>
+				</h:panelGroup>
+
+				<!-- Resultados -->
+				<h:panelGroup layout="block"
+					rendered="#{consolaBean.consultaEjecutada and not empty consolaBean.filas}">
+					<div class="gt-card">
+						<div class="gt-card-header verde-header">
+							Resultados —
+							<h:outputText value="#{consolaBean.filas.size()}" />
+							fila(s)
+						</div>
+						<div class="gt-card-body no-pad">
+							<div class="gt-table-wrap">
+								<p:dataTable value="#{consolaBean.filas}" var="fila"
+									paginator="true" rows="20" paginatorPosition="bottom"
+									emptyMessage="Sin resultados." style="width:100%;">
+									<p:columns value="#{consolaBean.columnas}" var="col"
+										columnIndexVar="idx">
+										<f:facet name="header">
+											<h:outputText value="#{col}" />
+										</f:facet>
+										<h:outputText value="#{fila[idx]}" />
+									</p:columns>
+								</p:dataTable>
+							</div>
+						</div>
+					</div>
+				</h:panelGroup>
+
+			</div>
+		</h:form>
+	</div>
+
+	<!-- FOOTER -->
+	<div class="gt-footer">GoalTrack Champions · Universidad
+		Distrital FJSC · Bases de Datos Avanzada 2026 · Pedro David Suárez
+		Rincón &amp; Erick Mauricio Farfán Díaz</div>
+
+</h:body>
+</html>
